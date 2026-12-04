@@ -50,6 +50,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAiChat, onOpenWizard }) =>
     { to: '/support-directory', label: t('nav.findSupport') },
     { to: '/awareness-hub', label: t('nav.awarenessHub') },
     { to: '/campaigns', label: t('nav.campaigns') },
+    { to: '/sponsors', label: t('nav.sponsors') },
+    { to: '/contact', label: t('nav.contact') },
     { to: '/statistics', label: t('nav.statistics') },
   ];
 
@@ -69,13 +71,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAiChat, onOpenWizard }) =>
         <div className="flex h-[62px] items-center justify-between gap-3 px-0 sm:h-[68px] xl:h-[72px]">
           <Logo size="md" className="min-w-0" />
 
-          <nav className="navbar-desktop-nav hidden items-center justify-center xl:flex" aria-label={t('nav.mainNavigation')}>
+          <nav className="navbar-desktop-nav hidden items-center justify-center 2xl:flex" aria-label={t('nav.mainNavigation')}>
             {navLinks.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
                 className={({ isActive }) =>
-                  `navbar-desktop-link relative whitespace-nowrap px-2.5 py-3 text-[12px] font-semibold ${
+                  `navbar-desktop-link relative whitespace-nowrap px-1.5 py-3 text-[11px] font-semibold ${
                     isActive
                       ? 'text-[#8B1E2D]'
                       : 'text-[#374151] hover:text-[#8B1E2D]'
@@ -87,7 +89,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAiChat, onOpenWizard }) =>
             ))}
           </nav>
 
-          <div className="hidden shrink-0 items-center gap-2 xl:flex">
+          <div className="hidden shrink-0 items-center gap-2 2xl:flex">
             <LanguageSelector />
             <Link
               to="/learn"
@@ -113,7 +115,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAiChat, onOpenWizard }) =>
             </button>
           </div>
 
-          <div className="flex items-center gap-2 xl:hidden">
+          <div className="flex items-center gap-2 2xl:hidden">
             <button
               onClick={onOpenAiChat}
               className="navbar-mobile-ai inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#8B1E2D] text-white"
@@ -138,7 +140,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAiChat, onOpenWizard }) =>
       {mobileMenuOpen && (
         <div
           id="mobile-navigation"
-          className="navbar-mobile-panel max-h-[calc(100dvh-60px)] overflow-y-auto overscroll-contain border-t border-gold/15 bg-midnight/98 px-4 pb-6 pt-3 shadow-[0_24px_40px_-28px_rgba(216,190,130,0.55)] backdrop-blur-xl sm:max-h-[calc(100dvh-76px)] lg:hidden"
+          className="navbar-mobile-panel max-h-[calc(100dvh-60px)] overflow-y-auto overscroll-contain border-t border-gold/15 bg-midnight/98 px-4 pb-6 pt-3 shadow-[0_24px_40px_-28px_rgba(216,190,130,0.55)] backdrop-blur-xl sm:max-h-[calc(100dvh-76px)] 2xl:hidden"
         >
           <nav className="mx-auto flex max-w-7xl flex-col gap-1" aria-label={t('nav.mainNavigation')}>
             {navLinks.map((link, index) => (

@@ -8,9 +8,9 @@ export const ASSETS = {
   campaignPoster: '/assets/campaign_poster.webp',
   
   // Official Logo & Emblems
-  logo: '/assets/logo%20and%20favicon.png',
-  logoIcon: '/assets/logo%20and%20favicon.png',
-  leoLogoPlaceholder: '/assets/logo%20and%20favicon.png',
+  logo: '/assets/logo.webp',
+  logoIcon: '/assets/logo.webp',
+  leoLogoPlaceholder: '/assets/logo.webp',
   kubiForgeShowcase: '/assets/Kubi%20Forge%20Startup%20Hub%20Showcase.webp',
   logos: {
     leoDistrict306D2: '/assets/logos/d2%20logo.webp',
@@ -24,9 +24,9 @@ export const ASSETS = {
   },
 
   // Real Photographic Backgrounds
-  heroBg: '/assets/hero-bg.png',
-  tabletHeroBg: '/assets/tab-hero-bg.png',
-  mobileHeroBg: '/assets/mobile-hero-bg.png',
+  heroBg: '/assets/hero-bg.webp',
+  tabletHeroBg: '/assets/tab-hero-bg.webp',
+  mobileHeroBg: '/assets/mobile-hero-bg.webp',
   knowledgeBg: '/assets/knowledge-bg.webp',
   servicesBg: '/assets/services-bg.webp',
   campaignsBg: '/assets/campaigns-bg.webp',

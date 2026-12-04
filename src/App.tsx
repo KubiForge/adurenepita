@@ -31,6 +31,8 @@ import { AdminPortalPage } from './pages/AdminPortalPage';
 import { LegalPolicyPage } from './pages/LegalPolicyPage';
 import { ConfidentialAssessmentPage } from './pages/ConfidentialAssessmentPage';
 import { ProfessionalNetworkPage } from './pages/ProfessionalNetworkPage';
+import { SponsorsPage } from './pages/SponsorsPage';
+import { ContactPage } from './pages/ContactPage';
 
 import { Compass } from 'lucide-react';
 
@@ -122,6 +124,8 @@ export const AppContent: React.FC = () => {
           {/* Screen 05: Awareness & Campaigns */}
           <Route path="/campaigns" element={<CampaignsPage />} />
           <Route path="/network" element={<ProfessionalNetworkPage />} />
+          <Route path="/sponsors" element={<SponsorsPage />} />
+          <Route path="/contact" element={<ContactPage />} />
 
           {/* Screen 06: Community & Volunteering */}
           <Route path="/community" element={<CommunityPage />} />

@@ -4,6 +4,7 @@ interface LogoPlaceholderProps {
   label: string;
   category?: string;
   src?: string;
+  surface?: 'dark' | 'light';
   className?: string;
   compact?: boolean;
   showcase?: boolean;
@@ -13,6 +14,7 @@ export const LogoPlaceholder: React.FC<LogoPlaceholderProps> = ({
   label,
   category = 'Official logo',
   src,
+  surface = 'light',
   className = '',
   compact = false,
   showcase = false,
@@ -23,13 +25,21 @@ export const LogoPlaceholder: React.FC<LogoPlaceholderProps> = ({
     aria-label={src ? undefined : `${label} logo placeholder`}
   >
     {src ? (
-      <img
-        src={src}
-        alt={`${label} logo`}
-        loading="lazy"
-        decoding="async"
-        className={`${compact ? 'h-8' : showcase ? 'h-16 sm:h-20' : 'h-28 sm:h-32'} w-full object-contain`}
-      />
+      <div
+        className={`flex w-full items-center justify-center overflow-hidden rounded-xl border p-2 ${
+          surface === 'dark'
+            ? 'border-white/10 bg-[#252831]'
+            : 'border-charcoal-light/70 bg-white shadow-sm'
+        } ${compact ? 'h-12' : showcase ? 'h-20 sm:h-24' : 'h-32 sm:h-36'}`}
+      >
+        <img
+          src={src}
+          alt={`${label} logo`}
+          loading="lazy"
+          decoding="async"
+          className={`${compact ? 'h-8' : showcase ? 'h-16 sm:h-20' : 'h-28 sm:h-32'} w-full object-contain`}
+        />
+      </div>
     ) : (
       <>
         <span className={`font-semibold uppercase tracking-[0.16em] text-gold/70 ${compact ? 'text-[6px]' : showcase ? 'text-[7px]' : 'text-[9px]'}`}>{category}</span>
