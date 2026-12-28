@@ -27,9 +27,11 @@ export async function callGrokChat(params: {
   emergencyResult: EmergencyDetectionResult;
 }): Promise<GrokCompletionResult> {
   const { userMessage, history, language, emergencyResult } = params;
-  const provider = process.env.AI_PROVIDER?.trim().toLowerCase() || 'gemini';
+  const grokApiKey = process.env.XAI_API_KEY?.trim() || process.env.GROK_API_KEY?.trim();
+  const provider = process.env.AI_PROVIDER?.trim().toLowerCase()
+    || (grokApiKey ? 'grok' : 'gemini');
   const geminiApiKey = process.env.GEMINI_API_KEY?.trim();
-  const xaiApiKey = process.env.XAI_API_KEY?.trim();
+  const xaiApiKey = grokApiKey;
   const apiKey = provider === 'gemini' ? geminiApiKey : xaiApiKey;
   const model = provider === 'gemini'
     ? process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL

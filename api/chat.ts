@@ -1,6 +1,4 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import worker from '../worker/src/index';
-import { Env } from '../worker/src/types';
 import { callGrokChat } from './_lib/grokClient';
 import { detectEmergency } from './_lib/emergencyDetector';
 import { detectLanguage } from './_lib/languageDetector';
@@ -12,73 +10,55 @@ interface ChatRequestBody {
   conversationHistory?: unknown;
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method === 'OPTIONS') {
-    const origin = typeof req.headers.origin === 'string' ? req.headers.origin : '';
-    const configuredOrigins = (process.env.ALLOWED_ORIGINS || '')
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean);
-    const allowedOrigin = origin && (configuredOrigins.includes(origin) || configuredOrigins.includes('*'))
-      ? origin
-      : configuredOrigins[0] || '*';
+function corsOrigin(req: VercelRequest): string {
+  const originHeader = req.headers.origin;
+  const origin = Array.isArray(originHeader) ? originHeader[0] : originHeader || '';
+  const configured = (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return origin && (configured.includes(origin) || configured.includes('*'))
+    ? origin
+    : configured[0] || '*';
+}
 
-    res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+function sendJson(res: VercelResponse, status: number, payload: unknown): void {
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json');
+  if (typeof res.json === 'function') {
+    res.json(payload);
+  } else {
+    res.end(JSON.stringify(payload));
+  }
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  res.setHeader('Access-Control-Allow-Origin', corsOrigin(req));
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+
+  if (req.method === 'OPTIONS') {
     res.statusCode = 204;
     res.end();
     return;
   }
 
-  // Vercel parses JSON request bodies for Node.js functions.
-  const parsedBody =
-    req.body && typeof req.body === 'object'
-      ? req.body as ChatRequestBody
-      : {};
-  const host = req.headers.host || 'localhost:3000';
-  const forwardedProto = req.headers['x-forwarded-proto'];
-  const protocol = Array.isArray(forwardedProto) ? forwardedProto[0] : forwardedProto || 'http';
-  const url = `${protocol}://${host}${req.url || '/api/chat'}`;
-
-  const requestHeaders = new Headers();
-  for (const [key, val] of Object.entries(req.headers)) {
-    if (val) {
-      if (Array.isArray(val)) {
-        val.forEach((v) => requestHeaders.append(key, v));
-      } else {
-        requestHeaders.set(key, val);
-      }
-    }
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST, OPTIONS');
+    sendJson(res, 405, { success: false, error: 'Method not allowed.' });
+    return;
   }
 
-  const hasBody = req.method !== 'GET' && req.method !== 'HEAD';
-  const webRequest = new Request(url, {
-    method: req.method || 'POST',
-    headers: requestHeaders,
-    body: hasBody ? JSON.stringify(parsedBody) : undefined,
-  });
+  const parsedBody = req.body && typeof req.body === 'object'
+    ? req.body as ChatRequestBody
+    : {};
 
-  const env: Env = {
-    GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
-    GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-1.5-flash',
-    ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS || 'https://kubiforge.github.io,http://localhost:3000,http://localhost:5173,http://127.0.0.1:3000,http://127.0.0.1:5173',
-  };
-
-  const provider = (process.env.AI_PROVIDER || '').trim().toLowerCase();
-  const useGrok =
-    (provider === 'grok' || provider === 'xai' ||
-      (provider !== 'gemini' && !process.env.GEMINI_API_KEY?.trim() && Boolean(process.env.XAI_API_KEY?.trim()))) &&
-    Boolean(process.env.XAI_API_KEY?.trim());
-  if (useGrok && !provider) {
-    process.env.AI_PROVIDER = 'grok';
-  }
-  if (useGrok) {
-    const message = typeof parsedBody?.message === 'string' ? parsedBody.message.trim() : '';
+  try {
+    const message = typeof parsedBody.message === 'string'
+      ? parsedBody.message.trim()
+      : '';
     if (!message) {
-      res.statusCode = 400;
-      res.setHeader('Content-Type', 'application/json');
-      res.end(JSON.stringify({ success: false, error: 'message must be a non-empty string.' }));
+      sendJson(res, 400, { success: false, error: 'message must be a non-empty string.' });
       return;
     }
 
@@ -87,31 +67,47 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       : undefined;
     const language = detectLanguage(message, explicitLanguage);
     const emergencyResult = detectEmergency(message, language);
+
     if (emergencyResult.isEmergency) {
-      const webResponse = await worker.fetch(webRequest, env);
-      webResponse.headers.forEach((val, key) => res.setHeader(key, val));
-      res.statusCode = webResponse.status;
-      res.end(await webResponse.text());
+      sendJson(res, 200, {
+        success: true,
+        reply: emergencyResult.guidance
+          ? emergencyResult.guidance.immediateInstructions.join('\n')
+          : 'Please seek immediate emergency assistance.',
+        safetyLevel: emergencyResult.level,
+        safetyReason: emergencyResult.reason,
+        emergency: true,
+        emergencyData: emergencyResult.guidance,
+        language,
+      });
       return;
     }
 
-    const history = Array.isArray(parsedBody.conversationHistory)
+    const historyValue = Array.isArray(parsedBody.conversationHistory)
       ? parsedBody.conversationHistory
       : Array.isArray(parsedBody.history)
         ? parsedBody.history
         : [];
+    const history = historyValue
+      .filter((item): item is { role: 'user' | 'assistant'; content: string } =>
+        Boolean(item) &&
+        typeof item === 'object' &&
+        ['user', 'assistant'].includes(String((item as { role?: unknown }).role)) &&
+        typeof (item as { content?: unknown }).content === 'string')
+      .slice(-8)
+      .map((item) => ({
+        role: item.role,
+        content: item.content.slice(0, 1500),
+      }));
+
     const result = await callGrokChat({
       userMessage: message,
-      history: history
-        .filter((item: any) => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string')
-        .slice(-8),
+      history,
       language,
       emergencyResult,
     });
 
-    res.statusCode = 200;
-    res.setHeader('Content-Type', 'application/json');
-    res.end(JSON.stringify({
+    sendJson(res, 200, {
       success: true,
       reply: result.reply,
       safetyLevel: emergencyResult.level || 1,
@@ -120,22 +116,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       sources: [],
       suggestions: [],
       language,
-    }));
-    return;
+    });
+  } catch (error) {
+    console.error('[chat-api] Request failed', {
+      name: error instanceof Error ? error.name : 'UnknownError',
+    });
+    sendJson(res, 500, {
+      success: false,
+      error: 'AI chat service is temporarily unavailable.',
+    });
   }
-
-  const webResponse = await worker.fetch(webRequest, env);
-
-  // Set response headers
-  webResponse.headers.forEach((val, key) => {
-    res.setHeader(key, val);
-  });
-
-  if (typeof res.status === 'function') {
-    res.status(webResponse.status);
-  }
-  res.statusCode = webResponse.status;
-
-  const responseText = await webResponse.text();
-  res.end(responseText);
 }

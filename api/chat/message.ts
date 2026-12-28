@@ -27,6 +27,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     };
   }
 
-  req.url = '/api/chat';
   return chatHandler(req, res);
 }
