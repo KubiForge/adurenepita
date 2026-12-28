@@ -31,8 +31,13 @@ export default defineConfig({
                   ? JSON.parse(rawBody)
                   : {};
               }
-              const chatModule = await server.ssrLoadModule('./api/chat/message.ts');
-              const handler = chatModule.default;
+              const isHealthRequest =
+                req.url === '/api/health' || req.url === '/health';
+              const modulePath = isHealthRequest
+                ? './api/health.ts'
+                : './api/chat/message.ts';
+              const apiModule = await server.ssrLoadModule(modulePath);
+              const handler = apiModule.default;
               await handler(req, res);
             } catch (err) {
               console.error('[ViteDevServer] Error in /api/chat dev server:', err);

@@ -111,16 +111,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       emergencyResult,
     });
 
-    if (result.fallbackUsed) {
-      const status = result.error?.toLowerCase().includes('timed out') ? 504 : 502;
-      sendJson(res, status, {
-        success: false,
-        error: 'Grok AI request failed.',
-        code: status === 504 ? 'AI_TIMEOUT' : 'AI_UPSTREAM_ERROR',
-      });
-      return;
-    }
-
     sendJson(res, 200, {
       success: true,
       reply: result.reply,
@@ -130,6 +120,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       sources: [],
       suggestions: [],
       language,
+      fallbackUsed: result.fallbackUsed,
+      provider: result.modelUsed,
     });
   } catch (error) {
     console.error('[chat-api] Request failed', {
