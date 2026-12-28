@@ -10,7 +10,7 @@ import {
 import { SUPPORT_CENTERS_DATA } from '../data/sriLankaData';
 import { getRelevantSupportContacts } from '../data/aiSupportContacts';
 import { detectEmergency, EmergencyDetectionResult } from './emergencyDetector';
-import { API_CONFIG } from '../config/api';
+import { API_CONFIG, resolveChatEndpoint } from '../config/api';
 
 export interface AIResponseResult {
   content: string;
@@ -91,8 +91,7 @@ class AIService {
     }
 
     // 2. Send non-emergency messages to the server-side Grok API.
-    const baseApi = API_CONFIG.aiApiUrl ? API_CONFIG.aiApiUrl.replace(/\/+$/, '') : '';
-    const chatEndpoint = `${baseApi}/api/chat/message`;
+    const chatEndpoint = resolveChatEndpoint(API_CONFIG.aiApiUrl);
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => controller.abort(), API_CONFIG.timeoutMs);
 

@@ -1,60 +1,44 @@
-import type { IncomingMessage, ServerResponse } from 'http';
+import type { VercelRequest, VercelResponse } from '@vercel/node';
 import worker from '../worker/src/index';
 import { Env } from '../worker/src/types';
 import { callGrokChat } from './_lib/grokClient';
 import { detectEmergency } from './_lib/emergencyDetector';
 import { detectLanguage } from './_lib/languageDetector';
 
-interface VercelApiRequest extends IncomingMessage {
-  query?: { [key: string]: string | string[] };
-  cookies?: { [key: string]: string };
-  body?: any;
+interface ChatRequestBody {
+  message?: unknown;
+  language?: unknown;
+  history?: unknown;
+  conversationHistory?: unknown;
 }
 
-interface VercelApiResponse extends ServerResponse {
-  send?: (body: any) => VercelApiResponse;
-  json?: (jsonBody: any) => VercelApiResponse;
-  status?: (statusCode: number) => VercelApiResponse;
-}
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method === 'OPTIONS') {
+    const origin = typeof req.headers.origin === 'string' ? req.headers.origin : '';
+    const configuredOrigins = (process.env.ALLOWED_ORIGINS || '')
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+    const allowedOrigin = origin && (configuredOrigins.includes(origin) || configuredOrigins.includes('*'))
+      ? origin
+      : configuredOrigins[0] || '*';
 
-async function parseRequestBody(req: VercelApiRequest): Promise<any> {
-  if (req.body && typeof req.body === 'object') {
-    return req.body;
+    res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.statusCode = 204;
+    res.end();
+    return;
   }
-  if (typeof req.body === 'string') {
-    try {
-      return JSON.parse(req.body);
-    } catch {
-      return {};
-    }
-  }
 
-  return new Promise((resolve) => {
-    let raw = '';
-    req.on('data', (chunk) => {
-      raw += chunk;
-      if (raw.length > 50000) {
-        raw = '';
-        req.destroy();
-        resolve({});
-      }
-    });
-    req.on('end', () => {
-      try {
-        resolve(raw ? JSON.parse(raw) : {});
-      } catch {
-        resolve({});
-      }
-    });
-    req.on('error', () => resolve({}));
-  });
-}
-
-export default async function handler(req: VercelApiRequest, res: VercelApiResponse) {
-  // Build web-standard Request for the Cloudflare Worker fetch handler
-  const parsedBody = await parseRequestBody(req);
+  // Vercel parses JSON request bodies for Node.js functions.
+  const parsedBody =
+    req.body && typeof req.body === 'object'
+      ? req.body as ChatRequestBody
+      : {};
   const host = req.headers.host || 'localhost:3000';
-  const protocol = req.headers['x-forwarded-proto'] || 'http';
+  const forwardedProto = req.headers['x-forwarded-proto'];
+  const protocol = Array.isArray(forwardedProto) ? forwardedProto[0] : forwardedProto || 'http';
   const url = `${protocol}://${host}${req.url || '/api/chat'}`;
 
   const requestHeaders = new Headers();
@@ -82,7 +66,13 @@ export default async function handler(req: VercelApiRequest, res: VercelApiRespo
   };
 
   const provider = (process.env.AI_PROVIDER || '').trim().toLowerCase();
-  const useGrok = (provider === 'grok' || provider === 'xai') && Boolean(process.env.XAI_API_KEY?.trim());
+  const useGrok =
+    (provider === 'grok' || provider === 'xai' ||
+      (provider !== 'gemini' && !process.env.GEMINI_API_KEY?.trim() && Boolean(process.env.XAI_API_KEY?.trim()))) &&
+    Boolean(process.env.XAI_API_KEY?.trim());
+  if (useGrok && !provider) {
+    process.env.AI_PROVIDER = 'grok';
+  }
   if (useGrok) {
     const message = typeof parsedBody?.message === 'string' ? parsedBody.message.trim() : '';
     if (!message) {
@@ -92,8 +82,8 @@ export default async function handler(req: VercelApiRequest, res: VercelApiRespo
       return;
     }
 
-    const explicitLanguage = ['si', 'en', 'ta'].includes(parsedBody?.language)
-      ? parsedBody.language
+    const explicitLanguage = ['si', 'en', 'ta'].includes(String(parsedBody.language || ''))
+      ? parsedBody.language as 'si' | 'en' | 'ta'
       : undefined;
     const language = detectLanguage(message, explicitLanguage);
     const emergencyResult = detectEmergency(message, language);
@@ -105,9 +95,9 @@ export default async function handler(req: VercelApiRequest, res: VercelApiRespo
       return;
     }
 
-    const history = Array.isArray(parsedBody?.conversationHistory)
+    const history = Array.isArray(parsedBody.conversationHistory)
       ? parsedBody.conversationHistory
-      : Array.isArray(parsedBody?.history)
+      : Array.isArray(parsedBody.history)
         ? parsedBody.history
         : [];
     const result = await callGrokChat({

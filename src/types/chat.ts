@@ -11,7 +11,7 @@ export interface SourceCitation {
 
 export interface EmergencyGuidance {
   isEmergency: boolean;
-  severity: 'critical' | 'urgent' | 'moderate' | 'standard';
+  severity: 'critical' | 'high' | 'urgent' | 'moderate' | 'standard';
   title: string;
   emergencyNumber: string; // "1990" (Suwaseriya Ambulance)
   crisisNumber: string;    // "1333" (CCC Crisis Helpline)

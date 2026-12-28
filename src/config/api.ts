@@ -7,10 +7,9 @@ export const API_CONFIG = {
   // Configurable via VITE_APPS_SCRIPT_URL in .env
   appsScriptUrl: import.meta.env.VITE_APPS_SCRIPT_URL || '',
 
-  // Node/Express API that owns the Grok credential.
-  aiApiUrl:
-    import.meta.env.VITE_API_BASE_URL ||
-    (import.meta.env.DEV ? 'http://localhost:5001' : ''),
+  // Same-origin Vercel serverless API. Set VITE_API_BASE_URL only when the API
+  // is hosted by a separate origin/project.
+  aiApiUrl: import.meta.env.VITE_API_BASE_URL || '',
 
   firebase: {
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
@@ -42,3 +41,13 @@ export const API_CONFIG = {
     donationsEnabled: true,
   },
 };
+
+export function resolveChatEndpoint(configuredBaseUrl = API_CONFIG.aiApiUrl): string {
+  const baseUrl = configuredBaseUrl.trim().replace(/\/+$/, '');
+  if (!baseUrl) return '/api/chat/message';
+
+  if (/\/api\/chat\/message$/i.test(baseUrl)) return baseUrl;
+  if (/\/api\/chat$/i.test(baseUrl)) return `${baseUrl}/message`;
+
+  return `${baseUrl.replace(/(?:\/api)+$/i, '')}/api/chat/message`;
+}

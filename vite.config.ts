@@ -20,6 +20,19 @@ export default defineConfig({
               req.url === '/health')
           ) {
             try {
+              if (
+                req.method === 'POST' &&
+                typeof (req as typeof req & { body?: unknown }).body === 'undefined'
+              ) {
+                const chunks: Buffer[] = [];
+                for await (const chunk of req) {
+                  chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+                }
+                const rawBody = Buffer.concat(chunks).toString('utf8');
+                (req as typeof req & { body?: unknown }).body = rawBody
+                  ? JSON.parse(rawBody)
+                  : {};
+              }
               const isMessageEndpoint =
                 req.url === '/api/chat/message' ||
                 req.url.startsWith('/api/chat/message?');

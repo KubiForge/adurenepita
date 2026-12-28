@@ -56,7 +56,7 @@ export interface NearbySupportResult {
 
 export interface EmergencyGuidance {
   isEmergency: boolean;
-  severity: 'moderate' | 'high' | 'critical';
+  severity: 'critical' | 'high' | 'urgent' | 'moderate' | 'standard';
   title: string;
   emergencyNumber: string;
   crisisNumber?: string;

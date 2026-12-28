@@ -1,17 +1,24 @@
-import type { IncomingMessage, ServerResponse } from 'http';
+import type { VercelRequest, VercelResponse } from '@vercel/node';
 import chatHandler from '../chat';
 
-interface MessageRequest extends IncomingMessage {
-  body?: any;
-}
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method === 'OPTIONS') {
+    const origin = typeof req.headers.origin === 'string' ? req.headers.origin : '';
+    const allowed = (process.env.ALLOWED_ORIGINS || '')
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+    const allowedOrigin = origin && (allowed.includes(origin) || allowed.includes('*'))
+      ? origin
+      : allowed[0] || '*';
+    res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.statusCode = 204;
+    res.end();
+    return;
+  }
 
-interface MessageResponse extends ServerResponse {
-  send?: (body: any) => MessageResponse;
-  json?: (jsonBody: any) => MessageResponse;
-  status?: (statusCode: number) => MessageResponse;
-}
-
-export default async function handler(req: MessageRequest, res: MessageResponse) {
   const body = req.body;
   if (body && typeof body === 'object' && !Array.isArray(body)) {
     req.body = {

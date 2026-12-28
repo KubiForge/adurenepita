@@ -61,7 +61,7 @@ function jsonResponse(data: any, status: number = 200, headers: HeadersInit = {}
 }
 
 export default {
-  async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: Env): Promise<Response> {
     const corsHeaders = getCorsHeaders(request, env);
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
