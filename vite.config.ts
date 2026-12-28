@@ -14,11 +14,18 @@ export default defineConfig({
             req.url &&
             (req.url === '/api/chat' ||
               req.url.startsWith('/api/chat?') ||
+              req.url === '/api/chat/message' ||
+              req.url.startsWith('/api/chat/message?') ||
               req.url === '/api/health' ||
               req.url === '/health')
           ) {
             try {
-              const chatModule = await server.ssrLoadModule('./api/chat.ts');
+              const isMessageEndpoint =
+                req.url === '/api/chat/message' ||
+                req.url.startsWith('/api/chat/message?');
+              const chatModule = isMessageEndpoint
+                ? await server.ssrLoadModule('./api/chat/message.ts')
+                : await server.ssrLoadModule('./api/chat.ts');
               const handler = chatModule.default;
               await handler(req, res);
             } catch (err) {

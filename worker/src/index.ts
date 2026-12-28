@@ -167,7 +167,11 @@ export default {
       }
 
       const userMessage = rawMessage.trim().slice(0, 2000);
-      const conversationHistory = Array.isArray(body.history) ? body.history : [];
+      const conversationHistory = Array.isArray(body.history)
+        ? body.history
+        : Array.isArray(body.conversationHistory)
+          ? body.conversationHistory
+          : [];
       const explicitLanguage = body.language;
       const userLocation = body.userLocation;
 

@@ -13,6 +13,7 @@ export interface ChatMessagePayload {
 export interface ChatRequestPayload {
   message: string;
   history?: ChatMessagePayload[];
+  conversationHistory?: ChatMessagePayload[];
   language?: 'si' | 'en' | 'ta';
   userLocation?: {
     latitude?: number;

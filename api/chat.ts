@@ -1,6 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'http';
 import worker from '../worker/src/index';
 import { Env } from '../worker/src/types';
+import { callGrokChat } from './_lib/grokClient';
+import { detectEmergency } from './_lib/emergencyDetector';
+import { detectLanguage } from './_lib/languageDetector';
 
 interface VercelApiRequest extends IncomingMessage {
   query?: { [key: string]: string | string[] };
@@ -77,6 +80,59 @@ export default async function handler(req: VercelApiRequest, res: VercelApiRespo
     GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-1.5-flash',
     ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS || 'https://kubiforge.github.io,http://localhost:3000,http://localhost:5173,http://127.0.0.1:3000,http://127.0.0.1:5173',
   };
+
+  const provider = (process.env.AI_PROVIDER || '').trim().toLowerCase();
+  const useGrok = (provider === 'grok' || provider === 'xai') && Boolean(process.env.XAI_API_KEY?.trim());
+  if (useGrok) {
+    const message = typeof parsedBody?.message === 'string' ? parsedBody.message.trim() : '';
+    if (!message) {
+      res.statusCode = 400;
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ success: false, error: 'message must be a non-empty string.' }));
+      return;
+    }
+
+    const explicitLanguage = ['si', 'en', 'ta'].includes(parsedBody?.language)
+      ? parsedBody.language
+      : undefined;
+    const language = detectLanguage(message, explicitLanguage);
+    const emergencyResult = detectEmergency(message, language);
+    if (emergencyResult.isEmergency) {
+      const webResponse = await worker.fetch(webRequest, env);
+      webResponse.headers.forEach((val, key) => res.setHeader(key, val));
+      res.statusCode = webResponse.status;
+      res.end(await webResponse.text());
+      return;
+    }
+
+    const history = Array.isArray(parsedBody?.conversationHistory)
+      ? parsedBody.conversationHistory
+      : Array.isArray(parsedBody?.history)
+        ? parsedBody.history
+        : [];
+    const result = await callGrokChat({
+      userMessage: message,
+      history: history
+        .filter((item: any) => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string')
+        .slice(-8),
+      language,
+      emergencyResult,
+    });
+
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({
+      success: true,
+      reply: result.reply,
+      safetyLevel: emergencyResult.level || 1,
+      safetyReason: emergencyResult.reason,
+      emergency: false,
+      sources: [],
+      suggestions: [],
+      language,
+    }));
+    return;
+  }
 
   const webResponse = await worker.fetch(webRequest, env);
 
