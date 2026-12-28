@@ -1,5 +1,5 @@
 // Comprehensive test suite for AASHI AI Recovery Assistant
-import handler from '../api/chat';
+import handler from '../api/chat/message';
 
 function createMockReqRes(body: any, headers: Record<string, string> = {}) {
   const req: any = {

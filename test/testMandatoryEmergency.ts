@@ -1,5 +1,5 @@
 import { detectEmergency } from '../src/services/emergencyDetector';
-import handler from '../api/chat';
+import handler from '../api/chat/message';
 
 function createMockReqRes(body: any) {
   const req: any = {

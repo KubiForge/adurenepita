@@ -12,9 +12,7 @@ export default defineConfig({
         server.middlewares.use(async (req, res, next) => {
           if (
             req.url &&
-            (req.url === '/api/chat' ||
-              req.url.startsWith('/api/chat?') ||
-              req.url === '/api/chat/message' ||
+            (req.url === '/api/chat/message' ||
               req.url.startsWith('/api/chat/message?') ||
               req.url === '/api/health' ||
               req.url === '/health')
@@ -33,12 +31,7 @@ export default defineConfig({
                   ? JSON.parse(rawBody)
                   : {};
               }
-              const isMessageEndpoint =
-                req.url === '/api/chat/message' ||
-                req.url.startsWith('/api/chat/message?');
-              const chatModule = isMessageEndpoint
-                ? await server.ssrLoadModule('./api/chat/message.ts')
-                : await server.ssrLoadModule('./api/chat.ts');
+              const chatModule = await server.ssrLoadModule('./api/chat/message.ts');
               const handler = chatModule.default;
               await handler(req, res);
             } catch (err) {
