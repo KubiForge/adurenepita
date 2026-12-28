@@ -42,6 +42,7 @@ export const Footer: React.FC = () => {
                 label={item.label}
                 category={item.category}
                 src={item.src}
+                surface={item.surface}
                 showcase
                 className="footer-logo-item rounded-lg border-gold/20 bg-charcoal/35 hover:bg-charcoal/60"
               />
@@ -61,6 +62,7 @@ export const Footer: React.FC = () => {
                 category={t('footer.projectIdentity')}
                 src={ASSETS.logo}
                 compact
+                surface="dark"
                 className="footer-project-logo w-14 shrink-0 rounded-lg border-gold/25 bg-charcoal/60"
               />
               <div>
@@ -85,6 +87,7 @@ export const Footer: React.FC = () => {
               <li><Link to="/get-help" className={footerLinkClass}>{t('nav.getHelp')}</Link></li>
               <li><Link to="/support-directory" className={footerLinkClass}>{t('nav.findSupport')}</Link></li>
               <li><Link to="/network" className={footerLinkClass}>{t('nav.network')}</Link></li>
+              <li><Link to="/contact" className={footerLinkClass}>{t('nav.contact')}</Link></li>
               <li><Link to="/awareness-hub" className={footerLinkClass}>{t('nav.awarenessHub')}</Link></li>
             </ul>
           </div>
@@ -93,6 +96,7 @@ export const Footer: React.FC = () => {
             <h2 className="footer-column__title mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-gold">{t('footer.communityAction')}</h2>
             <ul className="footer-link-list space-y-2">
               <li><Link to="/campaigns" className={footerLinkClass}>{t('nav.campaigns')}</Link></li>
+              <li><Link to="/sponsors" className={footerLinkClass}>{t('nav.sponsors')}</Link></li>
               <li><Link to="/community" className={footerLinkClass}>{t('nav.community')}</Link></li>
               <li><Link to="/statistics" className={footerLinkClass}>{t('nav.statistics')}</Link></li>
               <li>

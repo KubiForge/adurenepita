@@ -1,6 +1,6 @@
 export const CONTACT_INFO = {
   project: {
-    email: 'contact@leousj.org',
+    email: 'info@beyondthedarkness.support',
     address: 'Gangodawila, Nugegoda, Sri Lanka',
   },
   emergency: {

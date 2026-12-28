@@ -162,6 +162,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAiChat, onOpenWizard }
             <source media="(max-width: 767px)" srcSet={ASSETS.mobileHeroBg} />
             <source media="(max-width: 1200px)" srcSet={ASSETS.tabletHeroBg} />
             <img
+              {...{ fetchpriority: 'high' }}
               src={ASSETS.heroBg}
               alt={t('home.heroImageAlt')}
               className="cinematic-hero__image"

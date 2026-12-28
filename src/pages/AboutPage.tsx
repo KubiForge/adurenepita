@@ -151,6 +151,7 @@ export const AboutPage: React.FC = () => (
                 label={item.label}
                 category={item.category}
                 src={item.src}
+                surface={item.surface}
                 className="min-h-44 bg-charcoal/55"
               />
             ))}
@@ -311,6 +312,7 @@ export const AboutPage: React.FC = () => (
                 label={item.label}
                 category={item.category}
                 src={item.src}
+                surface={item.surface}
                 className="min-h-40 bg-charcoal/55"
               />
             ))}
