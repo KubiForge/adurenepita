@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { callGrokChat } from '../_lib/grokClient';
-import { detectEmergency } from '../_lib/emergencyDetector';
-import { detectLanguage } from '../_lib/languageDetector';
+import { callGrokChat } from '../_lib/grokClient.js';
+import { detectEmergency } from '../_lib/emergencyDetector.js';
+import { detectLanguage } from '../_lib/languageDetector.js';
 
 interface ChatRequestBody {
   message?: unknown;
@@ -10,16 +10,19 @@ interface ChatRequestBody {
   conversationHistory?: unknown;
 }
 
-function corsOrigin(req: VercelRequest): string {
+function corsOrigin(req: VercelRequest): string | undefined {
   const originHeader = req.headers.origin;
   const origin = Array.isArray(originHeader) ? originHeader[0] : originHeader || '';
   const configured = (process.env.ALLOWED_ORIGINS || '')
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean);
-  return origin && (configured.includes(origin) || configured.includes('*'))
-    ? origin
-    : configured[0] || '*';
+  if (!origin) return undefined;
+
+  const isConfigured = configured.includes(origin);
+  const isVercelPreview =
+    /^https:\/\/([a-z0-9-]+\.)*vercel\.app$/i.test(origin);
+  return isConfigured || isVercelPreview ? origin : undefined;
 }
 
 function sendJson(res: VercelResponse, status: number, payload: unknown): void {
@@ -29,12 +32,19 @@ function sendJson(res: VercelResponse, status: number, payload: unknown): void {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', corsOrigin(req));
+  const allowedOrigin = corsOrigin(req);
+  if (allowedOrigin) res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('X-Content-Type-Options', 'nosniff');
 
   if (req.method === 'OPTIONS') {
+    if (!allowedOrigin && req.headers.origin) {
+      res.statusCode = 403;
+      res.end();
+      return;
+    }
     res.statusCode = 204;
     res.end();
     return;
@@ -100,6 +110,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       language,
       emergencyResult,
     });
+
+    if (result.fallbackUsed) {
+      const status = result.error?.toLowerCase().includes('timed out') ? 504 : 502;
+      sendJson(res, status, {
+        success: false,
+        error: 'Grok AI request failed.',
+        code: status === 504 ? 'AI_TIMEOUT' : 'AI_UPSTREAM_ERROR',
+      });
+      return;
+    }
 
     sendJson(res, 200, {
       success: true,

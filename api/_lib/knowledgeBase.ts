@@ -1,6 +1,6 @@
-import { DRUGS_DATA } from '../../src/data/drugsData';
-import { SUPPORT_CENTERS_DATA } from '../../src/data/sriLankaData';
-import { SourceCitation } from '../../src/types/chat';
+import { DRUGS_DATA } from '../../src/data/drugsData.js';
+import { SUPPORT_CENTERS_DATA } from '../../src/data/sriLankaData.js';
+import type { SourceCitation } from '../../src/types/chat.js';
 
 export interface RetrievedKnowledge {
   groundingText: string;

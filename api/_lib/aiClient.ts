@@ -1,6 +1,6 @@
-import { callGeminiChat, GeminiCompletionResult } from './geminiClient';
-import { callGrokChat, GrokCompletionResult } from './grokClient';
-import { EmergencyDetectionResult } from './emergencyDetector';
+import { callGeminiChat, GeminiCompletionResult } from './geminiClient.js';
+import { callGrokChat, GrokCompletionResult } from './grokClient.js';
+import type { EmergencyDetectionResult } from './emergencyDetector.js';
 
 export async function callAI(params: {
   userMessage: string;

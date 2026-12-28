@@ -1,6 +1,6 @@
-import { buildSystemPrompt } from './systemPrompt';
-import { retrieveKnowledge } from './knowledgeBase';
-import { EmergencyDetectionResult } from './emergencyDetector';
+import { buildSystemPrompt } from './systemPrompt.js';
+import { retrieveKnowledge } from './knowledgeBase.js';
+import type { EmergencyDetectionResult } from './emergencyDetector.js';
 
 export interface GrokMessage {
   role: 'system' | 'user' | 'assistant';

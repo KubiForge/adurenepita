@@ -1,1 +1,1 @@
-export * from '../../src/services/emergencyDetector';
+export * from '../../src/services/emergencyDetector.js';

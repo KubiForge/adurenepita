@@ -43,24 +43,9 @@ export const API_CONFIG = {
 };
 
 export function resolveChatEndpoint(configuredBaseUrl = API_CONFIG.aiApiUrl): string {
-  const baseUrl = configuredBaseUrl.trim().replace(/\/+$/, '');
-  if (!baseUrl) return '/api/chat/message';
-
-  if (typeof window !== 'undefined') {
-    try {
-      const configured = new URL(baseUrl, window.location.origin);
-      if (configured.origin === window.location.origin) return '/api/chat/message';
-    } catch {
-      // Fall through to the relative/external-base normalization below.
-    }
-  }
-
-  if (/\/api\/chat\/message$/i.test(baseUrl)) return baseUrl;
-  if (/\/api\/chat$/i.test(baseUrl)) return `${baseUrl}/message`;
-
-  const normalized = baseUrl
-    .replace(/\/api\/chat\/message$/i, '')
-    .replace(/\/api\/chat$/i, '')
-    .replace(/(?:\/api)+$/i, '');
-  return `${normalized}/api/chat/message`;
+  void configuredBaseUrl;
+  // The chat API is deployed in this Vercel project. Using the same-origin
+  // relative route keeps previews and the custom production domain independent
+  // of build-time VITE_API_BASE_URL values.
+  return '/api/chat/message';
 }
