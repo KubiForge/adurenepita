@@ -262,9 +262,9 @@ export const ConfidentialAssessmentPage: React.FC = () => {
                 className="rounded-2xl border border-gold/20 bg-charcoal/45 p-5 transition hover:border-gold/45"
               >
                 <MessageCircle className="h-5 w-5 text-gold" />
-                <h3 className="mt-3 font-heading text-lg font-bold text-ivory">Confidential AI chat</h3>
+                <h3 className="mt-3 font-heading text-lg font-bold text-ivory">AI chat with privacy notice</h3>
                 <p className="mt-2 text-xs leading-5 text-ivory/60">
-                  Ask questions anonymously and receive educational support and safety guidance.
+                  Ask questions for educational support and safety guidance. Messages are sent to xAI to generate replies; avoid sharing identifying or sensitive details.
                 </p>
               </Link>
               <Link

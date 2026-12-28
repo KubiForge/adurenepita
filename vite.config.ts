@@ -10,7 +10,13 @@ export default defineConfig({
       name: 'api-chat-dev-server',
       configureServer(server) {
         server.middlewares.use(async (req, res, next) => {
-          if (req.url && (req.url === '/api/chat' || req.url.startsWith('/api/chat?'))) {
+          if (
+            req.url &&
+            (req.url === '/api/chat' ||
+              req.url.startsWith('/api/chat?') ||
+              req.url === '/api/health' ||
+              req.url === '/health')
+          ) {
             try {
               const chatModule = await server.ssrLoadModule('./api/chat.ts');
               const handler = chatModule.default;
@@ -22,7 +28,7 @@ export default defineConfig({
               res.end(
                 JSON.stringify({
                   success: false,
-                  error: 'Dev server error while handling /api/chat',
+                  error: 'Dev server error while handling API request',
                 })
               );
             }

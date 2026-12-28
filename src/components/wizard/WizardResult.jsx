@@ -486,7 +486,7 @@ export default function WizardResult({ answers, onRestart }) {
               AI-Guided Support
             </h3>
             <p style={{ fontSize: 14, color: 'var(--text-secondary)', maxWidth: 400, lineHeight: 1.65 }}>
-              Our AI Assistant is available 24/7 for anonymous, confidential conversations. It can answer questions, offer coping techniques, and help you navigate support options.
+              Our AI Assistant can answer questions, offer coping techniques, and help you navigate support options. Messages are sent to xAI to generate replies; avoid sharing identifying or sensitive details.
             </p>
           </div>
           <div style={{

@@ -1,12 +1,17 @@
 /**
  * Backend API & Environment Configuration
- * Maps logical endpoints to the Google Apps Script Web App or local mock provider.
  */
 
 export const API_CONFIG = {
   // Google Apps Script Web App Deployment URL
   // Configurable via VITE_APPS_SCRIPT_URL in .env
   appsScriptUrl: import.meta.env.VITE_APPS_SCRIPT_URL || '',
+
+  // Node/Express API that owns the Grok credential.
+  aiApiUrl:
+    import.meta.env.VITE_API_BASE_URL ||
+    (import.meta.env.DEV ? 'http://localhost:5001' : ''),
+
   firebase: {
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
     authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
@@ -18,14 +23,14 @@ export const API_CONFIG = {
   isProduction: import.meta.env.PROD,
   isDemoMode: !import.meta.env.VITE_APPS_SCRIPT_URL,
 
-  // Selected AI Provider
-  aiProvider: 'gemini', // 'grok' | 'gemini' | 'openai'
-  aiModel: 'gemini-flash-latest',
+  // Selected AI provider
+  aiProvider: 'grok',
+  aiModel: 'grok-4.7',
 
   // Request timeouts in milliseconds
-  timeoutMs: 15000,
+  timeoutMs: 35000,
 
-  // Rate limiting (frontend protection before sending to Apps Script)
+  // Frontend session cap; the Express API enforces server-side rate limiting.
   maxChatMessagesPerSession: 30,
 
   // Feature Flags

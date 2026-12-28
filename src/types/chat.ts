@@ -47,6 +47,20 @@ export interface ChatQuickAction {
   payload?: string;
 }
 
+export interface SupportContactMethod {
+  label: string;
+  value: string;
+}
+
+export interface SupportContact {
+  id: 'sri-lanka-police' | 'women-in-need' | 'national-child-protection-authority';
+  organization: string;
+  description: string;
+  telephone?: SupportContactMethod[];
+  email?: string;
+  website: string;
+}
+
 export interface ChatMessage {
   id: string;
   sender: 'user' | 'assistant' | 'system';
@@ -57,15 +71,18 @@ export interface ChatMessage {
   safetyReason?: string;
   emergencyData?: EmergencyGuidance;
   nearbyCenters?: NearbySupportResult[];
+  supportContacts?: SupportContact[];
   sources?: SourceCitation[];
   isStreaming?: boolean;
   suggestedQuickActions?: ChatQuickAction[];
   isError?: boolean;
+  retryMessage?: string;
 }
 
 export interface ChatResponsePayload {
   success: boolean;
   reply: string;
+  model?: string;
   language: 'si' | 'en' | 'ta';
   emergency: boolean;
   safetyLevel?: SafetyLevel;
@@ -74,6 +91,7 @@ export interface ChatResponsePayload {
   sources?: SourceCitation[];
   suggestions?: ChatQuickAction[];
   nearbyCenters?: NearbySupportResult[];
+  supportContacts?: SupportContact[];
   error?: string;
 }
 

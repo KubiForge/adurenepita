@@ -64,8 +64,8 @@ export const PrivacyInfoModal: React.FC<PrivacyInfoModalProps> = ({ isOpen, onCl
               </strong>
               <span>
                 {language === 'si'
-                  ? 'ඔබේ සංවාදය රඳවා තබාගන්නේ ඔබ බ්‍රවුසරයේ රැඳී සිටින කාලය තුළ පමණි. "Reset Conversation" ක්ලික් කිරීමෙන් සංවාද ඉතිහාසය වහාම මකා දැමිය හැක.'
-                  : 'Your conversation history is stored strictly in your browser tab’s temporary memory. Clearing the chat or closing your browser erases it immediately.'}
+                  ? 'යෙදුම සක්‍රිය සංවාදය මෙම බ්‍රවුසර ටැබයේ තාවකාලික මතකයේ තබා ගනී. සංවාදය මකා දැමීමෙන් හෝ ටැබය වසා දැමීමෙන් මෙම දේශීය පිටපත ඉවත් වේ. පණිවිඩ xAI වෙතද යවනු ලැබේ; පහත විස්තර බලන්න.'
+                  : 'The app keeps the active conversation in this browser tab’s temporary memory. Clearing the chat or closing the tab removes this local copy. Messages are also sent to xAI; see below.'}
               </span>
             </div>
           </div>
@@ -74,12 +74,12 @@ export const PrivacyInfoModal: React.FC<PrivacyInfoModalProps> = ({ isOpen, onCl
             <Shield className="h-5 w-5 text-gold flex-shrink-0 mt-0.5" />
             <div>
               <strong className="text-ivory block font-semibold">
-                {language === 'si' ? 'දත්ත තෙවන පාර්ශවයකට බෙදා නොගැනීම' : 'Zero Data Sharing with Authorities or Police'}
+                {language === 'si' ? 'බාහිර AI සේවාවට දත්ත යැවීම' : 'External AI Provider'}
               </strong>
               <span>
                 {language === 'si'
-                  ? 'Beyond the Darkness යනු විශ්වවිද්‍යාලයීය මානුෂීය ප්‍රජා ව්‍යාපෘතියකි. අපි කිසි විටෙකත් ඔබේ සංවාද තොරතුරු පොලිසියට, සේවායෝජකයන්ට හෝ තෙවන පාර්ශවයන්ට ලබා නොදෙමු.'
-                  : 'We never share conversation logs, user queries, or identities with police, law enforcement, employers, or advertisers.'}
+                  ? 'පිළිතුරු ජනනය කිරීමට ඔබේ පණිවිඩ xAI Grok වෙත යවනු ලැබේ. අපගේ API සංවාද ස්ථිරව ගබඩා නොකරයි; නමුත් xAI එහි ප්‍රතිපත්ති අනුව දත්ත සැකසිය හැක. ඔබට යැවීමට අවශ්‍ය නොවන පුද්ගලික තොරතුරු ඇතුළත් නොකරන්න.'
+                  : 'Your messages are sent to xAI Grok to generate replies. Our API does not persist conversations, but xAI may process data under its own policies. Do not include sensitive details you do not want sent to the provider.'}
               </span>
             </div>
           </div>
@@ -88,12 +88,12 @@ export const PrivacyInfoModal: React.FC<PrivacyInfoModalProps> = ({ isOpen, onCl
             <CheckCircle2 className="h-5 w-5 text-gold flex-shrink-0 mt-0.5" />
             <div>
               <strong className="text-ivory block font-semibold">
-                {language === 'si' ? 'ආරක්ෂිත තාක්ෂණික සැලසුම' : 'Serverless AI & Secret Isolation'}
+                {language === 'si' ? 'සේවාදායකයේ API යතුරු ආරක්ෂාව' : 'Server-Side API Key Protection'}
               </strong>
               <span>
                 {language === 'si'
-                  ? 'Grok AI API යතුර Vercel ආරක්ෂිත සේවාදායකයේ පමණක් ක්‍රියාත්මක වන අතර කිසිවිටෙකත් වෙබ් අඩවියේ කේතය තුළ අනාවරණය නොවේ.'
-                  : 'All AI requests are handled via secure HTTPS Vercel serverless functions. The Grok API key is never exposed to the client browser.'}
+                  ? 'xAI API යතුර Express සේවාදායකයේ පමණක් තබා ඇත. එය බ්‍රව්සරයට හෝ ඉදිරිපස කේතයට යවනු නොලැබේ.'
+                  : 'The xAI API key is held by the Express server and is never sent to the browser or included in frontend code.'}
               </span>
             </div>
           </div>

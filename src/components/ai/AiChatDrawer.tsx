@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSafety } from '../../context/SafetyContext';
 import { ChatMessage, SourceCitation, ChatQuickAction } from '../../types/chat';
-import { grokService } from '../../services/grokService';
+import { aiService, getChatErrorMessage } from '../../services/aiService';
+import { AIMessageRenderer } from './AIMessageRenderer';
+import { SupportContactCard } from './SupportContactCard';
 import { voiceService } from '../../services/voiceService';
 import { detectEmergency } from '../../services/emergencyDetector';
 import { CONTACT_INFO } from '../../config/contactInfo';
@@ -15,6 +17,7 @@ import {
   Send,
   X,
   RotateCcw,
+  RefreshCw,
   ExternalLink,
   ThumbsUp,
   ThumbsDown,
@@ -66,36 +69,36 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
 
   const getWelcomeMessage = (lang: 'si' | 'en' | 'ta'): string => {
     if (lang === 'si') {
-      return `ආයුබෝවන්. මම AASHI, Beyond the Darkness හි නිල සුවතා සහ සහන සහායකයා.\n\nමත්ද්‍රව්‍ය භාවිතය, ඇබ්බැහිවීම්, පුනරුත්ථාපන සේවා හෝ හදිසි අනතුරු පිළිබඳව ඔබගේම වචනවලින් විමසන්න. මම සහය වීමට සූදානම්.`;
+      return `ආයුබෝවන්. මම AASHI, Beyond the Darkness හි ඩිජිටල් ආරක්ෂක සහායකයා.\n\nමාර්ගගත හිරිහැර, සයිබර් හිරිහැර, ගිණුම් ආරක්ෂාව හෝ ඩිජිටල් සාක්ෂි සුරක්ෂිතව තබාගැනීම ගැන අසන්න. ඔබට දොස් නොකියා, ප්‍රායෝගිකව සහය වීමට මම මෙහි සිටිමි.`;
     }
     if (lang === 'ta') {
-      return `வணக்கம். நான் AASHI, Beyond the Darkness இன் அதிகாரப்பூர்வ மீட்பு உதவியாளர்.\n\nபோதைப்பொருள் விழிப்புணர்வு, அடிமையாதல் மற்றும் மறுவாழ்வு மையங்கள் குறித்து எதையும் கேட்கலாம்.`;
+      return `வணக்கம். நான் AASHI, Beyond the Darkness இன் டிஜிட்டல் பாதுகாப்பு உதவியாளர்.\n\nஇணையத் தொல்லை, இணையக் கொடுமைப்படுத்தல், கணக்குப் பாதுகாப்பு அல்லது டிஜிட்டல் ஆதாரங்களைப் பாதுகாப்பது குறித்து கேளுங்கள். குற்றம் சாட்டாமல் நடைமுறை உதவி வழங்குகிறேன்.`;
     }
-    return `Hello. I am AASHI, your recovery companion from Beyond the Darkness.\n\nAsk any question regarding substance concerns, addiction, recovery guidance, or finding certified support centres. How can I help you today?`;
+    return `Hello. I’m AASHI, your digital safety assistant from Beyond the Darkness.\n\nAsk about online harassment, cyberbullying, account security, preserving digital evidence, or finding appropriate support. I’ll offer practical, non-judgmental guidance.`;
   };
 
   const getInitialActions = (lang: 'si' | 'en' | 'ta'): ChatQuickAction[] => {
     if (lang === 'si') {
       return [
-        { label: '🚨 හදිසි ආධාර (1990)', action: 'call', payload: '1990' },
-        { label: '📍 ළඟම ප්‍රතිකාර මධ්‍යස්ථාන', action: 'location' },
-        { label: '💊 අයිස් (ICE) තොරතුරු', action: 'chat', payload: 'අයිස් (ICE) මත්ද්‍රව්‍යයේ සෞඛ්‍ය අවදානම් මොනවාද?' },
-        { label: '🧭 මඟපෙන්වූ Wizard', action: 'wizard' },
+        { label: '🚨 හදිසි පොලිස් සහාය (119)', action: 'call', payload: '119' },
+        { label: '📱 මාර්ගගත හිරිහැර', action: 'chat', payload: 'මාර්ගගත හිරිහැරයකට මුහුණ දෙන්නේ නම් ආරක්ෂිතව කළ යුත්තේ කුමක්ද?' },
+        { label: '🔐 ගිණුම් ආරක්ෂාව', action: 'chat', payload: 'මගේ මාර්ගගත ගිණුම් ආරක්ෂා කරගන්නේ කෙසේද?' },
+        { label: '🧾 ඩිජිටල් සාක්ෂි', action: 'chat', payload: 'ඩිජිටල් සාක්ෂි ආරක්ෂිතව සුරක්ෂිත කරන්නේ කෙසේද?' },
       ];
     }
     if (lang === 'ta') {
       return [
-        { label: '🚨 அவசர உதவி (1990)', action: 'call', payload: '1990' },
-        { label: '📍 அருகிலுள்ள மையங்கள்', action: 'location' },
-        { label: '💊 போதைப்பொருள் தகவல்', action: 'chat', payload: 'போதைப்பொருள் பயன்பாட்டின் முக்கிய ஆபத்துகள் என்ன?' },
-        { label: '🧭 வழிகாட்டி விஸார்ட்', action: 'wizard' },
+        { label: '🚨 அவசர காவல் உதவி (119)', action: 'call', payload: '119' },
+        { label: '📱 இணையத் தொல்லை', action: 'chat', payload: 'இணையத் தொல்லையை பாதுகாப்பாக கையாள என்ன செய்யலாம்?' },
+        { label: '🔐 கணக்குப் பாதுகாப்பு', action: 'chat', payload: 'எனது இணையக் கணக்குகளை எவ்வாறு பாதுகாப்பது?' },
+        { label: '🧾 டிஜிட்டல் ஆதாரம்', action: 'chat', payload: 'டிஜிட்டல் ஆதாரங்களை எவ்வாறு பாதுகாப்பாகச் சேமிப்பது?' },
       ];
     }
     return [
-      { label: '🚨 Emergency (1990)', action: 'call', payload: '1990' },
-      { label: '📍 Find Nearby Centers', action: 'location' },
-      { label: '💊 ICE / Meth Risks', action: 'chat', payload: 'What are the risks and effects of Crystal Meth / ICE?' },
-      { label: '🧭 Guided Wizard', action: 'wizard' },
+      { label: '🚨 Police Emergency (119)', action: 'call', payload: '119' },
+      { label: '📱 Online harassment', action: 'chat', payload: 'What should I do if I am being harassed online?' },
+      { label: '🔐 Secure my accounts', action: 'chat', payload: 'How can I secure my online accounts?' },
+      { label: '🧾 Preserve evidence', action: 'chat', payload: 'How can I preserve digital evidence safely?' },
     ];
   };
 
@@ -125,7 +128,11 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
-  const handleSendMessage = async (textToSend?: string, userLocation?: { latitude: number; longitude: number }) => {
+  const handleSendMessage = async (
+    textToSend?: string,
+    userLocation?: { latitude: number; longitude: number },
+    isRetry = false
+  ) => {
     const text = (textToSend || input).trim();
     if (!text || isLoading) return;
 
@@ -137,7 +144,13 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
       language: activeLanguage,
     };
 
-    setInput('');
+    if (!isRetry) {
+      setInput('');
+    } else {
+      setMessages((prev) =>
+        prev.filter((message) => !(message.isError && message.retryMessage === text))
+      );
+    }
 
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
@@ -145,11 +158,11 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
 
     // -------------------------------------------------------------------------
     // CRITICAL: DETERMINISTIC EMERGENCY OVERRIDE
-    // Do NOT send to Gemini. Activate emergency response UI immediately.
+    // Keep emergency guidance local and immediate.
     // -------------------------------------------------------------------------
     const emergencyCheck = detectEmergency(text, activeLanguage);
     if (emergencyCheck.isEmergency) {
-      const emergencyResponse = grokService.buildEmergencyResponse(emergencyCheck, activeLanguage);
+      const emergencyResponse = aiService.buildEmergencyResponse(emergencyCheck, activeLanguage);
 
       const emergencyAiMsg: ChatMessage = {
         id: `asst-emerg-${Date.now()}`,
@@ -162,24 +175,35 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
         suggestedQuickActions: emergencyResponse.suggestedQuickActions,
       };
 
-      setMessages((prev) => [...prev, userMessage, emergencyAiMsg]);
+      setMessages((prev) => (isRetry ? [...prev, emergencyAiMsg] : [...prev, userMessage, emergencyAiMsg]));
       setIsLoading(false);
 
       triggerSafetyInterruption(
         emergencyResponse.safetyLevel,
         emergencyResponse.safetyReason || (emergencyResponse.safetyLevel === 4 ? t('emergency.reason.crisis') : t('emergency.reason.medical'))
       );
-      return; // STOP: Bypasses Gemini network call entirely for emergencies
+      return; // Do not wait on the network for emergency guidance.
     }
 
     // Normal non-emergency flow
-    setMessages((prev) => [...prev, userMessage]);
+    if (!isRetry) {
+      setMessages((prev) => [...prev, userMessage]);
+    }
     setIsLoading(true);
 
     try {
-      const response = await grokService.sendMessage({
+      const history = messages.filter((message) => !message.isError);
+      if (isRetry) {
+        const failedUserIndex = history
+          .map((message) => message.sender === 'user' && message.content === text)
+          .lastIndexOf(true);
+        if (failedUserIndex >= 0) {
+          history.splice(failedUserIndex, 1);
+        }
+      }
+      const response = await aiService.sendMessage({
         message: text,
-        conversationHistory: messages,
+        conversationHistory: history,
         language: activeLanguage,
         userLocation,
       });
@@ -200,24 +224,23 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
         safetyReason: response.safetyReason,
         emergencyData: response.emergencyData,
         nearbyCenters: response.nearbyCenters,
+        supportContacts: response.supportContacts,
         sources: response.sources,
         suggestedQuickActions: response.suggestedQuickActions,
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
-    } catch (err: any) {
+    } catch (error: unknown) {
       setMessages((prev) => [
         ...prev,
         {
           id: `asst-${Date.now()}`,
           sender: 'assistant',
-          content:
-            activeLanguage === 'si'
-              ? 'සම්බන්ධතාවයේ ගැටලුවක් මතු විය. හදිසි වෛද්‍ය ආධාර සඳහා 1990 අමතන්න.'
-              : 'I could not connect to the recovery service. In an emergency, please call 1990 immediately.',
+          content: getChatErrorMessage(error, activeLanguage),
           timestamp: new Date().toISOString(),
           safetyLevel: 1,
           isError: true,
+          retryMessage: text,
         },
       ]);
     } finally {
@@ -315,13 +338,13 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
             </div>
             <div className="min-w-0">
               <h2 className="flex flex-wrap items-center gap-1.5 font-heading text-sm sm:text-base font-bold text-ivory">
-                <span>AASHI Recovery Companion</span>
+                <span>AASHI Digital Safety Assistant</span>
                 <span className="text-[9px] uppercase px-1.5 py-0.5 rounded bg-midnight text-gold border border-gold/20 font-sans">
                   Grok AI
                 </span>
               </h2>
               <p className="text-[11px] text-ivory/60 truncate">
-                Beyond the Darkness • 100% Confidential
+                Digital safety • Messages sent to xAI
               </p>
             </div>
           </div>
@@ -416,7 +439,26 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
                   )}
 
                   {/* Message Content */}
-                  <div className="whitespace-pre-line leading-relaxed">{msg.content}</div>
+                  {isUser ? (
+                    <div className="whitespace-pre-wrap leading-6">{msg.content}</div>
+                  ) : (
+                    <AIMessageRenderer content={msg.content} />
+                  )}
+
+                  {!isUser && msg.supportContacts?.map((contact) => (
+                    <SupportContactCard key={contact.id} contact={contact} />
+                  ))}
+
+                  {msg.isError && msg.retryMessage && !isLoading && (
+                    <button
+                      onClick={() => handleSendMessage(msg.retryMessage, undefined, true)}
+                      className="inline-flex items-center gap-1.5 pt-1 text-xs font-semibold text-gold hover:underline"
+                      aria-label="Retry sending message"
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                      Retry
+                    </button>
+                  )}
 
                   {/* Nearby Centers Card */}
                   {!isUser && msg.nearbyCenters && msg.nearbyCenters.length > 0 && (
@@ -513,7 +555,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
           {isLoading && (
             <div className="flex items-center gap-2 text-ivory/50 text-xs p-2.5 rounded-xl bg-charcoal/50 border border-charcoal-light w-fit">
               <Sparkles className="w-3.5 h-3.5 text-gold animate-spin" />
-              <span>AASHI is typing...</span>
+              <span>AASHI is preparing a practical, non-judgmental response...</span>
             </div>
           )}
 
@@ -536,7 +578,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
                 placeholder={
                   activeLanguage === 'si'
                     ? 'ඔබේ ගැටලුව ලියන්න (Enter යවන්න)...'
-                    : 'Ask AASHI anything confidentially...'
+                    : 'Ask AASHI about digital safety...'
                 }
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -572,13 +614,13 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
           </form>
 
           <div className="flex items-center justify-between text-[10px] text-ivory/40 px-1">
-            <span>Not a doctor. Emergency? Call 1990 (Ambulance).</span>
+            <span>Police emergency: 119 • Medical emergency: 1990</span>
             <button
               onClick={() => setIsLocationModalOpen(true)}
               className="text-gold hover:underline flex items-center gap-0.5"
             >
               <MapPin className="w-2.5 h-2.5" />
-              <span>Near Me</span>
+              <span>Recovery services</span>
             </button>
           </div>
         </div>

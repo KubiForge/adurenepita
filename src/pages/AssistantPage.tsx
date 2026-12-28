@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSafety } from '../context/SafetyContext';
 import { ChatMessage, SourceCitation, ChatQuickAction } from '../types/chat';
-import { grokService } from '../services/grokService';
+import { aiService, getChatErrorMessage } from '../services/aiService';
+import { AIMessageRenderer } from '../components/ai/AIMessageRenderer';
+import { SupportContactCard } from '../components/ai/SupportContactCard';
 import { voiceService } from '../services/voiceService';
 import { detectEmergency } from '../services/emergencyDetector';
 import { ASSETS } from '../config/assets';
@@ -58,39 +60,36 @@ export const AssistantPage: React.FC = () => {
 
   const getWelcomeContent = (lang: 'si' | 'en' | 'ta'): string => {
     if (lang === 'si') {
-      return `ආයුබෝවන්. මම AASHI, Beyond the Darkness හි නිල සුවතා සහ සහන සහායකයා.\n\nමත්ද්‍රව්‍ය භාවිතය, ඇබ්බැහිවීම්, පුනරුත්ථාපන සේවා හෝ හදිසි අනතුරු පිළිබඳව ඔබගේම වචනවලින් මා සමඟ කතා කළ හැකිය. මම කිසිදු විනිශ්චයකින් තොරව, පූර්ණ රහස්‍යභාවයෙන් ඔබට මඟපෙන්වීමට සූදානම්.\n\nකරුණාකර සලකන්න: මම AI සහායකයෙකු වන අතර වෛද්‍යවරයෙකු හෝ හදිසි ප්‍රතිකාර සේවාවක් නොවේ.`;
+      return `ආයුබෝවන්. මම AASHI, Beyond the Darkness හි ඩිජිටල් ආරක්ෂක සහායකයා.\n\nමාර්ගගත හිරිහැර, සයිබර් හිරිහැර, ගිණුම් ආරක්ෂාව, ඩිජිටල් සාක්ෂි සුරක්ෂිත කිරීම සහ සහාය සේවා ගැන විමසන්න. ඔබට දොස් නොකියා ප්‍රායෝගිකව සහය වීමට මම මෙහි සිටිමි.\n\nඔබේ පණිවිඩ පිළිතුරු ජනනය කිරීමට xAI Grok වෙත යවනු ලැබේ; බෙදා ගැනීමට අකමැති සංවේදී හෝ හඳුනාගත හැකි තොරතුරු ඇතුළත් නොකරන්න.\n\nමම AI සහායකයෙකු මිස නීතිඥයෙකු, පොලිස් නිලධාරියෙකු හෝ හදිසි සේවාවක් නොවේ.`;
     }
     if (lang === 'ta') {
-      return `வணக்கம். நான் AASHI, Beyond the Darkness இன் அதிகாரப்பூர்வ மீட்பு உதவியாளர்.\n\nபோதைப்பொருள் விழிப்புணர்வு, அடிமையாதல், மறுவாழ்வு மையங்கள் அல்லது அவசர உதவி குறித்து உங்களுடைய சொந்த வார்த்தைகளில் கேட்கலாம். எந்தவித தீர்ப்பும் இன்றி உங்களுக்கு உதவ தயாராக உள்ளேன்.\n\nகுறிப்பு: நான் தானியங்கி உதவியாளர் மட்டுமே; மருத்துவர் அல்ல.`;
+      return `வணக்கம். நான் AASHI, Beyond the Darkness இன் டிஜிட்டல் பாதுகாப்பு உதவியாளர்.\n\nஇணையத் தொல்லை, இணையக் கொடுமைப்படுத்தல், கணக்குப் பாதுகாப்பு, டிஜிட்டல் ஆதாரங்களைப் பாதுகாப்பது மற்றும் ஆதரவு சேவைகள் குறித்து கேளுங்கள். குற்றம் சாட்டாமல் நடைமுறை உதவி வழங்குகிறேன்.\n\nஉங்கள் செய்திகளுக்கு பதில் உருவாக்க அவை xAI Grok-க்கு அனுப்பப்படும்; பகிர விரும்பாத முக்கியமான அல்லது அடையாளம் காணக்கூடிய தகவல்களைச் சேர்க்க வேண்டாம்.\n\nநான் AI உதவியாளர் மட்டுமே; வழக்கறிஞர், காவல்துறை அதிகாரி அல்லது அவசர சேவை அல்ல.`;
     }
-    return `Hello. I am AASHI, the official recovery companion of Beyond the Darkness.\n\nYou can speak openly in your own words about substance concerns, addiction, recovery, supporting a friend, or finding nearby treatment centres. I am here to guide you with compassion, dignity, and zero judgment.\n\nPlease note: I am an AI assistant and not a medical doctor or emergency service.`;
+    return `Hello. I’m AASHI, the digital safety assistant for Beyond the Darkness.\n\nAsk about online harassment, cyberbullying, cyberstalking, sextortion, fake profiles, private-image abuse, account security, digital evidence, or finding support. I’ll offer practical, non-judgmental guidance.\n\nYour messages are sent to xAI Grok to generate replies; avoid sharing identifying or sensitive details you do not want sent to the provider.\n\nI’m an AI assistant, not a lawyer, police officer, therapist, or emergency service.`;
   };
 
   const getInitialQuickActions = (lang: 'si' | 'en' | 'ta'): ChatQuickAction[] => {
     if (lang === 'si') {
       return [
-        { label: '🚨 හදිසි ආධාර (1990)', action: 'call', payload: '1990' },
-        { label: '📍 ළඟම ප්‍රතිකාර මධ්‍යස්ථාන', action: 'location' },
-        { label: '💊 මත්ද්‍රව්‍ය තොරතුරු (ICE / අයිස්)', action: 'chat', payload: 'අයිස් (ICE / Meth) මත්ද්‍රව්‍යයේ සෞඛ්‍ය අවදානම් මොනවාද?' },
-        { label: '🌱 ඇබ්බැහිවීමෙන් මිදෙන්නේ කෙසේද?', action: 'chat', payload: 'මත්ද්‍රව්‍ය භාවිතයෙන් ආරක්ෂිතව මිදෙන්නේ කෙසේද?' },
-        { label: '🤝 මිතුරෙකුට උදව් කරන්නේ කෙසේද?', action: 'chat', payload: 'මගේ මිතුරෙකු මත්ද්‍රව්‍ය ගන්නවා, මම කොහොමද උදව් කරන්නේ?' },
+        { label: '🚨 හදිසි පොලිස් සහාය (119)', action: 'call', payload: '119' },
+        { label: '📱 මාර්ගගත හිරිහැර', action: 'chat', payload: 'මාර්ගගත හිරිහැරයකට මුහුණ දෙන්නේ නම් ආරක්ෂිතව කළ යුත්තේ කුමක්ද?' },
+        { label: '🔐 ගිණුම් ආරක්ෂාව', action: 'chat', payload: 'මගේ මාර්ගගත ගිණුම් ආරක්ෂා කරගන්නේ කෙසේද?' },
+        { label: '🧾 ඩිජිටල් සාක්ෂි', action: 'chat', payload: 'ඩිජිටල් සාක්ෂි ආරක්ෂිතව සුරක්ෂිත කරන්නේ කෙසේද?' },
       ];
     }
     if (lang === 'ta') {
       return [
-        { label: '🚨 அவசர உதவி (1990)', action: 'call', payload: '1990' },
-        { label: '📍 அருகிலுள்ள மையங்கள்', action: 'location' },
-        { label: '💊 போதைப்பொருள் ஆபத்துகள்', action: 'chat', payload: 'போதைப்பொருள் பயன்பாட்டின் முக்கிய ஆபத்துகள் என்ன?' },
-        { label: '🌱 மீட்பு வழிகாட்டல்', action: 'chat', payload: 'போதைப்பழக்கத்திலிருந்து விடுபடுவது எப்படி?' },
-        { label: '🤝 நண்பருக்கு உதவுவது எப்படி?', action: 'chat', payload: 'போதைப்பொருளுக்கு அடிமையான நண்பருக்கு எப்படி உதவுவது?' },
+        { label: '🚨 அவசர காவல் உதவி (119)', action: 'call', payload: '119' },
+        { label: '📱 இணையத் தொல்லை', action: 'chat', payload: 'இணையத் தொல்லையை பாதுகாப்பாக கையாள என்ன செய்யலாம்?' },
+        { label: '🔐 கணக்குப் பாதுகாப்பு', action: 'chat', payload: 'எனது இணையக் கணக்குகளை எவ்வாறு பாதுகாப்பது?' },
+        { label: '🧾 டிஜிட்டல் ஆதாரம்', action: 'chat', payload: 'டிஜிட்டல் ஆதாரங்களை எவ்வாறு பாதுகாப்பாகச் சேமிப்பது?' },
       ];
     }
     return [
-      { label: '🚨 Emergency Help (1990)', action: 'call', payload: '1990' },
-      { label: '📍 Find Nearby Help', action: 'location' },
-      { label: '💊 Drug Information (ICE)', action: 'chat', payload: 'What are the health risks and effects of Crystal Meth / ICE?' },
-      { label: '🌱 Recovery Support', action: 'chat', payload: 'How can someone safely begin addiction recovery?' },
-      { label: '🤝 Help a Friend or Family', action: 'chat', payload: 'How can I support a friend or family member struggling with substance use?' },
+      { label: '🚨 Police Emergency (119)', action: 'call', payload: '119' },
+      { label: '📱 Online harassment', action: 'chat', payload: 'What should I do if someone is harassing me online?' },
+      { label: '🔐 Secure my accounts', action: 'chat', payload: 'How can I secure my online accounts?' },
+      { label: '🧾 Preserve evidence', action: 'chat', payload: 'How can I preserve digital evidence safely?' },
     ];
   };
 
@@ -112,7 +111,11 @@ export const AssistantPage: React.FC = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
-  const handleSend = async (customPrompt?: string, userLocation?: { latitude: number; longitude: number }) => {
+  const handleSend = async (
+    customPrompt?: string,
+    userLocation?: { latitude: number; longitude: number },
+    isRetry = false
+  ) => {
     const text = (customPrompt || input).trim();
     if (!text || isLoading) return;
 
@@ -124,7 +127,13 @@ export const AssistantPage: React.FC = () => {
       language: activeLanguage,
     };
 
-    setInput('');
+    if (!isRetry) {
+      setInput('');
+    } else {
+      setMessages((prev) =>
+        prev.filter((message) => !(message.isError && message.retryMessage === text))
+      );
+    }
     setLastFailedMessage(null);
 
     // Auto resize textarea back to single row
@@ -134,12 +143,12 @@ export const AssistantPage: React.FC = () => {
 
     // -------------------------------------------------------------------------
     // CRITICAL: DETERMINISTIC EMERGENCY OVERRIDE LAYER
-    // Do NOT send the message to Gemini.
+    // Keep emergency guidance local and immediate.
     // Immediately activate the emergency response UI without waiting for network.
     // -------------------------------------------------------------------------
     const emergencyCheck = detectEmergency(text, activeLanguage);
     if (emergencyCheck.isEmergency) {
-      const emergencyResponse = grokService.buildEmergencyResponse(emergencyCheck, activeLanguage);
+      const emergencyResponse = aiService.buildEmergencyResponse(emergencyCheck, activeLanguage);
 
       const emergencyAiMsg: ChatMessage = {
         id: `ai-emerg-${Date.now()}`,
@@ -153,7 +162,7 @@ export const AssistantPage: React.FC = () => {
         suggestedQuickActions: emergencyResponse.suggestedQuickActions,
       };
 
-      setMessages((prev) => [...prev, userMsg, emergencyAiMsg]);
+      setMessages((prev) => (isRetry ? [...prev, emergencyAiMsg] : [...prev, userMsg, emergencyAiMsg]));
       setIsLoading(false);
 
       triggerSafetyInterruption(
@@ -166,13 +175,24 @@ export const AssistantPage: React.FC = () => {
     // -------------------------------------------------------------------------
     // Normal Non-Emergency AI Flow
     // -------------------------------------------------------------------------
-    setMessages((prev) => [...prev, userMsg]);
+    if (!isRetry) {
+      setMessages((prev) => [...prev, userMsg]);
+    }
     setIsLoading(true);
 
     try {
-      const response = await grokService.sendMessage({
+      const history = messages.filter((message) => !message.isError);
+      if (isRetry) {
+        const failedUserIndex = history
+          .map((message) => message.sender === 'user' && message.content === text)
+          .lastIndexOf(true);
+        if (failedUserIndex >= 0) {
+          history.splice(failedUserIndex, 1);
+        }
+      }
+      const response = await aiService.sendMessage({
         message: text,
-        conversationHistory: messages,
+        conversationHistory: history,
         language: activeLanguage,
         userLocation,
       });
@@ -194,27 +214,24 @@ export const AssistantPage: React.FC = () => {
         safetyReason: response.safetyReason,
         emergencyData: response.emergencyData,
         nearbyCenters: response.nearbyCenters,
+        supportContacts: response.supportContacts,
         sources: response.sources,
         suggestedQuickActions: response.suggestedQuickActions,
       };
 
       setMessages((prev) => [...prev, aiMsg]);
-    } catch (err: any) {
+    } catch (error: unknown) {
       setLastFailedMessage(text);
       setMessages((prev) => [
         ...prev,
         {
           id: `err-${Date.now()}`,
           sender: 'assistant',
-          content:
-            activeLanguage === 'si'
-              ? `සම්බන්ධතාවයේ බාධාවක් ඇතිවිය. හදිසි වෛද්‍ය ආධාර සඳහා 1990 සුවසැරිය අමතන්න. රහසිගත උපදේශන සඳහා NDDCB 1927 අමතන්න.`
-              : activeLanguage === 'ta'
-              ? `இணைப்பில் பிழை ஏற்பட்டது. அவசர சிகிச்சைக்கு 1990 ஐயும், ஆலோசனைக்கு 1927 ஐயும் அழைக்கவும்.`
-              : `I could not complete your request. For urgent medical danger, call 1990 (Ambulance); for substance counseling, call 1927 (NDDCB).`,
+          content: getChatErrorMessage(error, activeLanguage),
           timestamp: new Date().toISOString(),
           safetyLevel: 1,
           isError: true,
+          retryMessage: text,
         },
       ]);
     } finally {
@@ -318,20 +335,20 @@ export const AssistantPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-charcoal-light pb-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-gold/50 shadow-gold-subtle flex-shrink-0 bg-midnight">
-            <img src={ASSETS.logoIcon} alt="AASHI AI Recovery Companion" className="w-full h-full object-cover" />
+            <img src={ASSETS.logoIcon} alt="AASHI Digital Safety Assistant" className="w-full h-full object-cover" />
             <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-midnight"></span>
           </div>
           <div className="min-w-0">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <h1 className="min-w-0 break-words text-lg sm:text-xl font-bold font-heading text-ivory">
-                AASHI — Recovery Companion
+                AASHI — Digital Safety Assistant
               </h1>
               <span className="shrink-0 rounded-full border border-gold/40 bg-gold/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold">
                 Beyond the Darkness
               </span>
             </div>
             <p className="text-xs text-ivory/60 mt-0.5 flex items-center gap-1.5">
-              <span>Compassionate • Evidence-Based • 100% Confidential</span>
+              <span>Practical • Non-judgmental • Messages sent to xAI</span>
             </p>
           </div>
         </div>
@@ -415,7 +432,15 @@ export const AssistantPage: React.FC = () => {
                   )}
 
                   {/* Text Message Content */}
-                  <div className="whitespace-pre-wrap leading-relaxed">{msg.content}</div>
+                  {isUser ? (
+                    <div className="whitespace-pre-wrap leading-6">{msg.content}</div>
+                  ) : (
+                    <AIMessageRenderer content={msg.content} />
+                  )}
+
+                  {!isUser && msg.supportContacts?.map((contact) => (
+                    <SupportContactCard key={contact.id} contact={contact} />
+                  ))}
 
                   {/* Nearby Support Centers Card if present */}
                   {!isUser && msg.nearbyCenters && msg.nearbyCenters.length > 0 && (
@@ -513,7 +538,7 @@ export const AssistantPage: React.FC = () => {
           {isLoading && (
             <div className="flex gap-2.5 mr-auto items-center text-xs text-gold animate-pulse p-2.5 rounded-xl bg-charcoal/50 border border-charcoal-light w-fit">
               <Sparkles className="w-4 h-4 animate-spin text-gold" />
-              <span>AASHI is preparing a medically safe, compassionate response...</span>
+              <span>AASHI is preparing a practical, non-judgmental response...</span>
             </div>
           )}
 
@@ -522,7 +547,7 @@ export const AssistantPage: React.FC = () => {
             <div className="flex items-center justify-between p-2.5 rounded-xl bg-amber-950/30 border border-amber-500/40 text-amber-200 text-xs">
               <span>Message could not be sent.</span>
               <button
-                onClick={() => handleSend(lastFailedMessage)}
+                onClick={() => handleSend(lastFailedMessage, undefined, true)}
                 className="flex items-center gap-1 text-gold font-bold hover:underline"
               >
                 <RefreshCw className="w-3 h-3" />
@@ -588,7 +613,7 @@ export const AssistantPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-ivory/50 gap-1 px-1">
             <span className="flex items-center gap-1">
               <Lock className="w-3 h-3 text-gold shrink-0" />
-              <span>Not a doctor. In emergency call 1990 (Ambulance) or 1927 (NDDCB).</span>
+              <span>Police emergency: 119 • Medical emergency: 1990</span>
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -597,7 +622,7 @@ export const AssistantPage: React.FC = () => {
                 className="text-gold hover:underline flex items-center gap-1"
               >
                 <MapPin className="w-3 h-3" />
-                <span>Find Near Me</span>
+                <span>Recovery services</span>
               </button>
               <span>•</span>
               <button

@@ -149,7 +149,7 @@ export const LocationConsentModal: React.FC<LocationConsentModalProps> = ({
 
         <div className="mt-4 pt-3 border-t border-charcoal-light/60 flex items-center justify-center gap-1.5 text-[10px] text-ivory/50">
           <ShieldCheck className="h-3 w-3 text-gold" />
-          <span>100% Confidential & Secure • No GPS data is stored</span>
+          <span>GPS location is not stored • District search available</span>
         </div>
       </div>
     </div>
