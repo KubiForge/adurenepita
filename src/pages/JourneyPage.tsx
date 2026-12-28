@@ -77,8 +77,25 @@ export const JourneyPage: React.FC = () => {
     setSavedItems((prev) => prev.filter((item) => item.id !== id));
   };
 
+  const handleDownloadReference = () => {
+    const reference = [
+      'Beyond the Darkness - Recovery Reference',
+      '',
+      'Healing is non-linear. Take recovery one day at a time.',
+      'If you or someone else may be in immediate danger, contact local emergency services.',
+    ].join('\n');
+    const url = URL.createObjectURL(new Blob([reference], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'beyond-the-darkness-recovery-reference.txt';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-charcoal-light pb-6">
         <div>
@@ -94,17 +111,17 @@ export const JourneyPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <Link
             to="/wizard"
-            className="btn-gold px-4 py-2.5 rounded-full text-xs font-bold shadow-gold-subtle flex items-center gap-2"
+            className="btn-gold px-4 py-2.5 rounded-full text-xs font-bold shadow-gold-subtle inline-flex items-center justify-center gap-2"
           >
             <Compass className="w-4 h-4" />
             <span>Open Guided Wizard</span>
           </Link>
           <Link
             to="/assistant"
-            className="btn-charcoal px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2"
+            className="btn-charcoal px-4 py-2.5 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-2"
           >
             <Sparkles className="w-4 h-4 text-gold" />
             <span>AI Companion</span>
@@ -160,9 +177,9 @@ export const JourneyPage: React.FC = () => {
                   {savedItems.map((item) => (
                     <div
                       key={item.id}
-                      className="charcoal-card p-4 sm:p-5 flex items-center justify-between gap-4 charcoal-card-hover"
+                      className="charcoal-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 charcoal-card-hover"
                     >
-                      <div className="flex items-start gap-3.5">
+                      <div className="flex min-w-0 items-start gap-3.5">
                         <div className="w-10 h-10 rounded-xl bg-gold/15 border border-gold/30 flex items-center justify-center text-gold flex-shrink-0 mt-0.5">
                           {item.type === 'guide' ? (
                             <FileText className="w-5 h-5" />
@@ -172,14 +189,14 @@ export const JourneyPage: React.FC = () => {
                             <BookOpen className="w-5 h-5" />
                           )}
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <span className="text-[10px] font-bold text-gold uppercase tracking-wider">
                             {item.category}
                           </span>
-                          <h3 className="text-sm sm:text-base font-semibold text-ivory">
+                          <h3 className="break-words text-sm sm:text-base font-semibold text-ivory">
                             {item.title}
                           </h3>
-                          <div className="flex items-center gap-3 text-[11px] text-ivory/50 mt-1">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ivory/50 mt-1">
                             <span>{item.meta}</span>
                             <span>•</span>
                             <span>{item.savedDate}</span>
@@ -187,19 +204,17 @@ export const JourneyPage: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex shrink-0 items-center justify-end gap-2 self-end sm:self-auto">
                         {item.type === 'guide' && (
-                          <a
-                            href="#"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              alert('Downloading official recovery reference material (PDF)...');
-                            }}
+                          <button
+                            type="button"
+                            onClick={handleDownloadReference}
                             className="p-2 rounded-lg bg-midnight border border-charcoal-light text-gold hover:bg-gold hover:text-midnight transition-colors"
-                            title="Download PDF"
+                            title="Download recovery reference"
+                            aria-label="Download recovery reference"
                           >
                             <Download className="w-4 h-4" />
-                          </a>
+                          </button>
                         )}
                         <Link
                           to={item.link}

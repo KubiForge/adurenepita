@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
-// AuthProvider removed – authentication not used
+import { AuthProvider } from './context/AuthContext';
 import { SafetyProvider } from './context/SafetyContext';
 
 import { Navbar } from './components/layout/Navbar';
@@ -209,11 +209,13 @@ export const AppContent: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <BrowserRouter>
-      <LanguageProvider>
-        <SafetyProvider>
-          <AppContent />
-        </SafetyProvider>
-      </LanguageProvider>
+      <AuthProvider>
+        <LanguageProvider>
+          <SafetyProvider>
+            <AppContent />
+          </SafetyProvider>
+        </LanguageProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 };

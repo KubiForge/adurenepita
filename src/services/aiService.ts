@@ -134,8 +134,8 @@ class AIService {
         emergencyData: data.emergencyData,
         sources: data.sources || [],
         suggestedQuickActions: data.suggestions || [
-          { label: 'Preserve evidence', action: 'chat', payload: 'What digital evidence should I preserve safely?' },
-          { label: 'Secure my account', action: 'chat', payload: 'How can I secure my online accounts?' },
+          { label: 'Talk about recovery', action: 'chat', payload: 'How can I start taking steps toward recovery?' },
+          { label: 'Find support', action: 'chat', payload: 'Can you help me find substance support services in Sri Lanka?' },
         ],
         nearbyCenters: userLocation ? this.findNearbySupportCenters(userLocation) : data.nearbyCenters,
         supportContacts: getRelevantSupportContacts(message),

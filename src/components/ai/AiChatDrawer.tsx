@@ -69,12 +69,12 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
 
   const getWelcomeMessage = (lang: 'si' | 'en' | 'ta'): string => {
     if (lang === 'si') {
-      return `ආයුබෝවන්. මම AASHI, Beyond the Darkness හි ඩිජිටල් ආරක්ෂක සහායකයා.\n\nමාර්ගගත හිරිහැර, සයිබර් හිරිහැර, ගිණුම් ආරක්ෂාව හෝ ඩිජිටල් සාක්ෂි සුරක්ෂිතව තබාගැනීම ගැන අසන්න. ඔබට දොස් නොකියා, ප්‍රායෝගිකව සහය වීමට මම මෙහි සිටිමි.`;
+      return 'ආයුබෝවන්. මම AASHI. ඔබ අද දැනෙන දේ හෝ උපකාර අවශ්‍ය දේ මට කියන්න?';
     }
     if (lang === 'ta') {
-      return `வணக்கம். நான் AASHI, Beyond the Darkness இன் டிஜிட்டல் பாதுகாப்பு உதவியாளர்.\n\nஇணையத் தொல்லை, இணையக் கொடுமைப்படுத்தல், கணக்குப் பாதுகாப்பு அல்லது டிஜிட்டல் ஆதாரங்களைப் பாதுகாப்பது குறித்து கேளுங்கள். குற்றம் சாட்டாமல் நடைமுறை உதவி வழங்குகிறேன்.`;
+      return 'வணக்கம். நான் AASHI. இன்று நீங்கள் எப்படி இருக்கிறீர்கள், என்ன உதவி வேண்டும் என்று சொல்லுங்கள்?';
     }
-    return `Hello. I’m AASHI, your digital safety assistant from Beyond the Darkness.\n\nAsk about online harassment, cyberbullying, account security, preserving digital evidence, or finding appropriate support. I’ll offer practical, non-judgmental guidance.`;
+    return 'Hi, I’m AASHI. What would you like to talk about or get help with today?';
   };
 
   const getInitialActions = (lang: 'si' | 'en' | 'ta'): ChatQuickAction[] => {
@@ -95,10 +95,10 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
       ];
     }
     return [
-      { label: '🚨 Police Emergency (119)', action: 'call', payload: '119' },
-      { label: '📱 Online harassment', action: 'chat', payload: 'What should I do if I am being harassed online?' },
-      { label: '🔐 Secure my accounts', action: 'chat', payload: 'How can I secure my online accounts?' },
-      { label: '🧾 Preserve evidence', action: 'chat', payload: 'How can I preserve digital evidence safely?' },
+      { label: '🚨 Emergency help', action: 'call', payload: '1990' },
+      { label: '🧠 Understand addiction', action: 'chat', payload: 'How does addiction affect the brain?' },
+      { label: '🌱 Recovery steps', action: 'chat', payload: 'How can I start reducing drug use safely?' },
+      { label: '🏥 Find support', action: 'chat', payload: 'Can you help me find rehabilitation support in Sri Lanka?' },
     ];
   };
 
@@ -192,7 +192,9 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
     setIsLoading(true);
 
     try {
-      const history = messages.filter((message) => !message.isError);
+      const history = messages.filter(
+        (message) => !message.isError && message.id !== 'msg-welcome-drawer'
+      );
       if (isRetry) {
         const failedUserIndex = history
           .map((message) => message.sender === 'user' && message.content === text)

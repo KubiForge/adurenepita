@@ -36,15 +36,10 @@ export const AdminLoginView: React.FC = () => {
           </span>
           <h1 className="text-2xl font-bold font-heading text-ivory">Admin Portal Login</h1>
           <p className="text-xs text-ivory/60">
-            Administrator access is granted by the secure account service.
+            Use the launch administrator username and password.
           </p>
         </div>
 
-        {!isFirebaseConfigured && (
-          <div role="alert" className="p-3.5 rounded-xl bg-amber-950/80 border border-amber-800 text-xs text-amber-200">
-            Firebase Authentication is not configured for this deployment.
-          </div>
-        )}
         {pendingVerificationEmail && (
           <div role="status" className="p-3.5 rounded-xl bg-amber-950/80 border border-amber-800 text-xs text-amber-200">
             Verify the email address sent to {pendingVerificationEmail} before signing in.
@@ -59,10 +54,10 @@ export const AdminLoginView: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label htmlFor="admin-email" className="block text-ivory/80 font-semibold mb-1">Email address</label>
+            <label htmlFor="admin-email" className="block text-ivory/80 font-semibold mb-1">Username or email address</label>
             <input
               id="admin-email"
-              type="email"
+              type={isFirebaseConfigured ? 'email' : 'text'}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="username"
@@ -84,17 +79,19 @@ export const AdminLoginView: React.FC = () => {
           </div>
           <button
             type="submit"
-            disabled={isSubmitting || !isFirebaseConfigured}
+            disabled={isSubmitting}
             className="btn-gold w-full py-3 rounded-xl font-bold shadow-gold-subtle flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
           >
             <Key className="w-4 h-4 text-midnight" />
             <span className="text-midnight">{isSubmitting ? 'Signing in…' : 'Sign in securely'}</span>
           </button>
-          <div className="text-center">
-            <Link to="/profile?auth=reset" className="text-gold hover:underline">Forgot password?</Link>
-            <span className="text-ivory/40 mx-2">·</span>
-            <Link to="/profile?auth=register" className="text-gold hover:underline">Create account</Link>
-          </div>
+          {isFirebaseConfigured && (
+            <div className="text-center">
+              <Link to="/profile?auth=reset" className="text-gold hover:underline">Forgot password?</Link>
+              <span className="text-ivory/40 mx-2">·</span>
+              <Link to="/profile?auth=register" className="text-gold hover:underline">Create account</Link>
+            </div>
+          )}
         </form>
 
         <div className="pt-2 text-center border-t border-charcoal-light">

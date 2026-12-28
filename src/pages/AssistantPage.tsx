@@ -60,12 +60,12 @@ export const AssistantPage: React.FC = () => {
 
   const getWelcomeContent = (lang: 'si' | 'en' | 'ta'): string => {
     if (lang === 'si') {
-      return `ආයුබෝවන්. මම AASHI, Beyond the Darkness හි ඩිජිටල් ආරක්ෂක සහායකයා.\n\nමාර්ගගත හිරිහැර, සයිබර් හිරිහැර, ගිණුම් ආරක්ෂාව, ඩිජිටල් සාක්ෂි සුරක්ෂිත කිරීම සහ සහාය සේවා ගැන විමසන්න. ඔබට දොස් නොකියා ප්‍රායෝගිකව සහය වීමට මම මෙහි සිටිමි.\n\nඔබේ පණිවිඩ පිළිතුරු ජනනය කිරීමට xAI Grok වෙත යවනු ලැබේ; බෙදා ගැනීමට අකමැති සංවේදී හෝ හඳුනාගත හැකි තොරතුරු ඇතුළත් නොකරන්න.\n\nමම AI සහායකයෙකු මිස නීතිඥයෙකු, පොලිස් නිලධාරියෙකු හෝ හදිසි සේවාවක් නොවේ.`;
+      return 'ආයුබෝවන්. මම AASHI. ඔබ අද දැනෙන දේ හෝ උපකාර අවශ්‍ය දේ මට කියන්න?';
     }
     if (lang === 'ta') {
-      return `வணக்கம். நான் AASHI, Beyond the Darkness இன் டிஜிட்டல் பாதுகாப்பு உதவியாளர்.\n\nஇணையத் தொல்லை, இணையக் கொடுமைப்படுத்தல், கணக்குப் பாதுகாப்பு, டிஜிட்டல் ஆதாரங்களைப் பாதுகாப்பது மற்றும் ஆதரவு சேவைகள் குறித்து கேளுங்கள். குற்றம் சாட்டாமல் நடைமுறை உதவி வழங்குகிறேன்.\n\nஉங்கள் செய்திகளுக்கு பதில் உருவாக்க அவை xAI Grok-க்கு அனுப்பப்படும்; பகிர விரும்பாத முக்கியமான அல்லது அடையாளம் காணக்கூடிய தகவல்களைச் சேர்க்க வேண்டாம்.\n\nநான் AI உதவியாளர் மட்டுமே; வழக்கறிஞர், காவல்துறை அதிகாரி அல்லது அவசர சேவை அல்ல.`;
+      return 'வணக்கம். நான் AASHI. இன்று நீங்கள் எப்படி இருக்கிறீர்கள், என்ன உதவி வேண்டும் என்று சொல்லுங்கள்?';
     }
-    return `Hello. I’m AASHI, the digital safety assistant for Beyond the Darkness.\n\nAsk about online harassment, cyberbullying, cyberstalking, sextortion, fake profiles, private-image abuse, account security, digital evidence, or finding support. I’ll offer practical, non-judgmental guidance.\n\nYour messages are sent to xAI Grok to generate replies; avoid sharing identifying or sensitive details you do not want sent to the provider.\n\nI’m an AI assistant, not a lawyer, police officer, therapist, or emergency service.`;
+    return 'Hi, I’m AASHI. What would you like to talk about or get help with today?';
   };
 
   const getInitialQuickActions = (lang: 'si' | 'en' | 'ta'): ChatQuickAction[] => {
@@ -86,10 +86,10 @@ export const AssistantPage: React.FC = () => {
       ];
     }
     return [
-      { label: '🚨 Police Emergency (119)', action: 'call', payload: '119' },
-      { label: '📱 Online harassment', action: 'chat', payload: 'What should I do if someone is harassing me online?' },
-      { label: '🔐 Secure my accounts', action: 'chat', payload: 'How can I secure my online accounts?' },
-      { label: '🧾 Preserve evidence', action: 'chat', payload: 'How can I preserve digital evidence safely?' },
+      { label: '🚨 Emergency help', action: 'call', payload: '1990' },
+      { label: '🧠 Understand addiction', action: 'chat', payload: 'How does addiction affect the brain?' },
+      { label: '🌱 Recovery steps', action: 'chat', payload: 'How can I start reducing drug use safely?' },
+      { label: '🏥 Find support', action: 'chat', payload: 'Can you help me find rehabilitation support in Sri Lanka?' },
     ];
   };
 
@@ -181,7 +181,9 @@ export const AssistantPage: React.FC = () => {
     setIsLoading(true);
 
     try {
-      const history = messages.filter((message) => !message.isError);
+      const history = messages.filter(
+        (message) => !message.isError && message.id !== 'msg-welcome-aashi'
+      );
       if (isRetry) {
         const failedUserIndex = history
           .map((message) => message.sender === 'user' && message.content === text)

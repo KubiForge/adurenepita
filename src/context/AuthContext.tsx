@@ -115,7 +115,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     if (!isFirebaseConfigured) {
-      setAuthError('Authentication is not configured. Add the Firebase web app settings before enabling accounts.');
+      const storedAdmin = sessionStorage.getItem('btd-launch-admin');
+      if (storedAdmin) {
+        try {
+          setCurrentUser(JSON.parse(storedAdmin) as AdminUser);
+        } catch {
+          sessionStorage.removeItem('btd-launch-admin');
+        }
+      }
+      setAuthError(null);
       setIsLoading(false);
       return;
     }
@@ -145,6 +153,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = async (email: string, password: string) => {
     setAuthError(null);
     setIsLoading(true);
+    if (!isFirebaseConfigured) {
+      const launchUsername = 'mukut';
+      const launchPassword = 'btd2026';
+      if (email.trim().toLowerCase() !== launchUsername || password !== launchPassword) {
+        setIsLoading(false);
+        return;
+      }
+      const launchAdmin: AdminUser = {
+        id: 'launch-admin',
+        email: launchUsername,
+        name: launchUsername,
+        role: 'ADMIN',
+        isActive: true,
+        lastLoginAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+        emailVerified: true,
+      };
+      sessionStorage.setItem('btd-launch-admin', JSON.stringify(launchAdmin));
+      setCurrentUser(launchAdmin);
+      setPendingVerificationEmail(null);
+      setIsLoading(false);
+      return;
+    }
     try {
       await ensureAuthPersistence();
       const credential = await signInWithEmailAndPassword(getFirebaseAuth(), email.trim(), password);
@@ -240,6 +271,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = async () => {
     if (isFirebaseConfigured) await signOut(getFirebaseAuth());
+    sessionStorage.removeItem('btd-launch-admin');
     setCurrentUser(null);
     setPendingVerificationEmail(null);
   };

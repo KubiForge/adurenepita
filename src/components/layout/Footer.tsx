@@ -95,8 +95,6 @@ export const Footer: React.FC = () => {
           <div className="footer-column">
             <h2 className="footer-column__title mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-gold">{t('footer.communityAction')}</h2>
             <ul className="footer-link-list space-y-2">
-              <li><Link to="/campaigns" className={footerLinkClass}>{t('nav.campaigns')}</Link></li>
-              <li><Link to="/sponsors" className={footerLinkClass}>{t('nav.sponsors')}</Link></li>
               <li><Link to="/community" className={footerLinkClass}>{t('nav.community')}</Link></li>
               <li><Link to="/statistics" className={footerLinkClass}>{t('nav.statistics')}</Link></li>
               <li>

@@ -189,6 +189,28 @@ function generateGroundedFallbackResponse(
 
   // General grounded response
   const lower = query.toLowerCase();
+  const greeting = /^(hi|hello|hey|hiya|good (morning|afternoon|evening))[\s!.,❤️😊]*$/iu.test(query.trim());
+  if (greeting) {
+    if (lang === 'si') return 'ආයුබෝවන්. ඔබට අද උදව් අවශ්‍ය දේ කුමක්ද?';
+    if (lang === 'ta') return 'வணக்கம். இன்று நீங்கள் உதவி வேண்டுவது எதுவரை என்று சொல்லுங்கள்?';
+    return 'Hey! ❤️ I’m here. How are you doing today?';
+  }
+
+  if (/lonely|nobody cares|alone|don't care|dont care|feel like nobody/i.test(lower)) {
+    if (lang === 'en') return 'I’m sorry you’re feeling that way. Feeling invisible or alone can be very painful, and you don’t deserve to carry it by yourself. What has been making you feel this way lately?';
+  }
+
+  if (/rehab|rehabilitation|treatment centre|centre|center/i.test(lower) && /find|look|locate|need|where/i.test(lower)) {
+    if (lang === 'en') return 'I can help narrow that down. Which district or nearest town are you looking in, and is this for outpatient counselling or residential rehabilitation? For confidential initial guidance, NDDCB is available on 1927.';
+  }
+
+  if (/lsd/i.test(lower) && /(what happens|takes?|effect|risk|happens)/i.test(lower)) {
+    if (lang === 'en') return 'LSD is a potent hallucinogen that can strongly alter perception, mood and judgment. Effects can include visual changes, anxiety or panic, confusion, unsafe behavior, and dangerous perception of surroundings. A “bad trip” can become an emergency if someone is severely agitated, confused, overheating, injured, suicidal or cannot be safely assessed. If this is happening now and there is breathing difficulty, collapse, seizure or severe danger, call 1990. Is this a general question or has someone taken LSD recently?';
+  }
+
+  if (/stamp|blotter/i.test(lower) && !/\blsd\b/i.test(lower)) {
+    if (lang === 'en') return 'Are you referring to LSD/blotter “stamps”, or to stamps in a different sense? If you mean LSD, tell me what is happening now and whether there are any concerning symptoms.';
+  }
 
   // Out of topic check for fallback
   const isOffTopic =

@@ -295,7 +295,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAiChat, onOpenWizard }
 
               <div className="impact-stat-card charcoal-card p-5 border-charcoal-light">
                 <span className="impact-stat-icon" aria-hidden="true"><Compass className="h-4 w-4" /></span>
-                <div className="text-3xl font-bold font-mono text-gold">1</div>
+                <div className="text-3xl font-bold font-mono text-gold">3</div>
                 <div className="text-xs text-ivory font-semibold mt-1">{t('home.statLanguages')}</div>
                 <p className="text-[11px] text-ivory/60 mt-1">{t('language.en')}, {t('language.si')}, {t('language.ta')}</p>
               </div>
