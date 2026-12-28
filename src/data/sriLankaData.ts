@@ -1,5 +1,5 @@
-import { ProvinceWithDistricts, SupportCenter } from '../types/directory';
-import { CONTACT_INFO } from '../config/contactInfo';
+import { ProvinceWithDistricts, SupportCenter } from '../types/directory.js';
+import { CONTACT_INFO } from '../config/contactInfo.js';
 
 const MENTAL_HEALTH_PROVIDERS_DIRECTORY_URL =
   'https://health.gov.lk/wp-content/uploads/2025/04/Mental-Health-Service-Providers-Directory-2023.pdf';

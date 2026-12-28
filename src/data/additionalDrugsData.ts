@@ -1,4 +1,4 @@
-import type { DrugKnowledge } from '../types/drug';
+import type { DrugKnowledge } from '../types/drug.js';
 
 export const ADDITIONAL_DRUGS_DATA: DrugKnowledge[] = [
   {

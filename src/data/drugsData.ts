@@ -1,5 +1,5 @@
 import { DrugKnowledge } from '../types/drug';
-import { ADDITIONAL_DRUGS_DATA } from './additionalDrugsData';
+import { ADDITIONAL_DRUGS_DATA } from './additionalDrugsData.js';
 
 export const DRUGS_DATA: DrugKnowledge[] = [
   {
