@@ -350,7 +350,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAiChat, onOpenWizard }
                         decoding="async"
                         width={900}
                         height={900}
-                        fetchPriority="low"
                       />
                     )}
                     <div className="substance-card__meta">
