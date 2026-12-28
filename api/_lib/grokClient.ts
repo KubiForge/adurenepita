@@ -189,7 +189,7 @@ function generateGroundedFallbackResponse(
 
   // General grounded response
   const lower = query.toLowerCase();
-  const greeting = /^(hi|hello|hey|hiya|good (morning|afternoon|evening))[\s!.,❤️😊]*$/iu.test(query.trim());
+  const greeting = /^(?:hi|hello|hey|hiya|good (?:morning|afternoon|evening))(?:\s+(?:bro|sis|mate|there|aashi))?[.!,\s❤️😊]*$/iu.test(query.trim());
   if (greeting) {
     if (lang === 'si') return 'ආයුබෝවන්. ඔබට අද උදව් අවශ්‍ය දේ කුමක්ද?';
     if (lang === 'ta') return 'வணக்கம். இன்று நீங்கள் உதவி வேண்டுவது எதுவரை என்று சொல்லுங்கள்?';

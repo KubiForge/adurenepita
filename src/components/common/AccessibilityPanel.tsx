@@ -34,6 +34,91 @@ export const AccessibilityPanel: React.FC<AccessibilityPanelProps> = ({ onOpenAi
   const [speechStatus, setSpeechStatus] = useState('');
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
+  const [floatingPosition, setFloatingPosition] = useState<{ x: number; y: number } | null>(null);
+  const dragStartRef = useRef<{ pointerX: number; pointerY: number; x: number; y: number } | null>(null);
+  const dragMovedRef = useRef(false);
+
+  useEffect(() => {
+    try {
+      const savedPosition = window.localStorage.getItem('btd_floating_chat_position');
+      if (savedPosition) {
+        const parsed = JSON.parse(savedPosition) as { x?: number; y?: number };
+        if (typeof parsed.x === 'number' && typeof parsed.y === 'number') {
+          setFloatingPosition({
+            x: Math.max(8, Math.min(parsed.x, window.innerWidth - 72)),
+            y: Math.max(8, Math.min(parsed.y, window.innerHeight - 72)),
+          });
+        }
+      }
+    } catch (error) {
+      console.warn('Floating chat position could not be restored.', error);
+    }
+  }, []);
+
+  useEffect(() => {
+    const keepPositionInViewport = () => {
+      setFloatingPosition((position) => position
+        ? {
+            x: Math.max(8, Math.min(position.x, window.innerWidth - 72)),
+            y: Math.max(8, Math.min(position.y, window.innerHeight - 72)),
+          }
+        : null);
+    };
+    window.addEventListener('resize', keepPositionInViewport);
+    return () => window.removeEventListener('resize', keepPositionInViewport);
+  }, []);
+
+  const handleDragStart = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const buttonRect = event.currentTarget.getBoundingClientRect();
+    dragStartRef.current = {
+      pointerX: event.clientX,
+      pointerY: event.clientY,
+      x: floatingPosition?.x ?? buttonRect.left,
+      y: floatingPosition?.y ?? buttonRect.top,
+    };
+    dragMovedRef.current = false;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handleDragMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (!dragStartRef.current) return;
+    const start = dragStartRef.current;
+    const deltaX = event.clientX - start.pointerX;
+    const deltaY = event.clientY - start.pointerY;
+    if (Math.abs(deltaX) + Math.abs(deltaY) > 5) dragMovedRef.current = true;
+    if (!dragMovedRef.current) return;
+
+    setFloatingPosition({
+      x: Math.max(8, Math.min(start.x + deltaX, window.innerWidth - 72)),
+      y: Math.max(8, Math.min(start.y + deltaY, window.innerHeight - 72)),
+    });
+  };
+
+  const handleDragEnd = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    dragStartRef.current = null;
+    setFloatingPosition((position) => {
+      if (!position) return position;
+
+      const edgeInset = 8;
+      const iconSize = 64;
+      const distanceToLeft = position.x;
+      const distanceToRight = window.innerWidth - (position.x + iconSize);
+      const snapped = {
+        x: distanceToLeft <= distanceToRight ? edgeInset : window.innerWidth - iconSize - edgeInset,
+        y: Math.max(edgeInset, Math.min(position.y, window.innerHeight - iconSize - edgeInset)),
+      };
+
+      try {
+        window.localStorage.setItem('btd_floating_chat_position', JSON.stringify(snapped));
+      } catch (error) {
+        console.warn('Floating chat position could not be saved.', error);
+      }
+      return snapped;
+    });
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -291,7 +376,10 @@ export const AccessibilityPanel: React.FC<AccessibilityPanelProps> = ({ onOpenAi
         </>
       )}
 
-      <div className="accessibility-panel fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-[70] sm:bottom-6 sm:right-6">
+      <div
+        className={`accessibility-panel z-[70] ${floatingPosition ? 'fixed' : 'fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 sm:bottom-6 sm:right-6'}`}
+        style={floatingPosition ? { left: floatingPosition.x, top: floatingPosition.y } : undefined}
+      >
         <div
           role="group"
           aria-label={t('accessibility.title')}
@@ -301,12 +389,20 @@ export const AccessibilityPanel: React.FC<AccessibilityPanelProps> = ({ onOpenAi
           <button
             type="button"
             onClick={() => {
+              if (dragMovedRef.current) {
+                dragMovedRef.current = false;
+                return;
+              }
               setIsOpen(false);
               onOpenAiChat();
             }}
+            onPointerDown={handleDragStart}
+            onPointerMove={handleDragMove}
+            onPointerUp={handleDragEnd}
+            onPointerCancel={handleDragEnd}
             aria-label={t('cta.talkToAi')}
             title={t('cta.talkToAi')}
-            className="group relative inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-gold/20 bg-white text-champagne transition-all duration-200 hover:scale-105 hover:border-gold/50 hover:bg-gold/10 hover:shadow-[0_0_20px_rgba(139,30,45,0.18)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-95"
+            className="group relative inline-flex h-12 w-12 shrink-0 touch-none cursor-grab items-center justify-center rounded-full border border-gold/20 bg-white text-champagne active:cursor-grabbing transition-all duration-200 hover:scale-105 hover:border-gold/50 hover:bg-gold/10 hover:shadow-[0_0_20px_rgba(139,30,45,0.18)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-95"
           >
             <MessageCircle className="h-5 w-5" aria-hidden="true" />
             <span className="pointer-events-none absolute bottom-full left-0 mb-2 whitespace-nowrap rounded-lg border border-gold/20 bg-midnight px-3 py-1.5 text-xs font-semibold text-ivory opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">

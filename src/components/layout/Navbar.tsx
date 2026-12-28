@@ -43,14 +43,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAiChat, onOpenWizard }) =>
 
   const navLinks = [
     { to: '/', label: t('nav.home') },
-    { to: '/about', label: t('nav.about') },
     { to: '/learn', label: t('nav.learn') },
     { to: '/get-help', label: t('nav.getHelp') },
     { to: '/assessment', label: t('nav.assessment') },
     { to: '/support-directory', label: t('nav.findSupport') },
     { to: '/awareness-hub', label: t('nav.awarenessHub') },
-    { to: '/contact', label: t('nav.contact') },
     { to: '/statistics', label: t('nav.statistics') },
+    { to: '/about', label: t('nav.about') },
+    { to: '/contact', label: t('nav.contact') },
   ];
 
   return (

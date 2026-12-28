@@ -82,13 +82,14 @@ export const Footer: React.FC = () => {
             <h2 className="footer-column__title mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-gold">{t('footer.navigation')}</h2>
             <ul className="footer-link-list space-y-2">
               <li><Link to="/" className={footerLinkClass}>{t('nav.home')}</Link></li>
-              <li><Link to="/about" className={footerLinkClass}>{t('nav.about')}</Link></li>
               <li><Link to="/learn" className={footerLinkClass}>{t('nav.learn')}</Link></li>
               <li><Link to="/get-help" className={footerLinkClass}>{t('nav.getHelp')}</Link></li>
+              <li><Link to="/assessment" className={footerLinkClass}>{t('nav.assessment')}</Link></li>
               <li><Link to="/support-directory" className={footerLinkClass}>{t('nav.findSupport')}</Link></li>
-              <li><Link to="/network" className={footerLinkClass}>{t('nav.network')}</Link></li>
-              <li><Link to="/contact" className={footerLinkClass}>{t('nav.contact')}</Link></li>
               <li><Link to="/awareness-hub" className={footerLinkClass}>{t('nav.awarenessHub')}</Link></li>
+              <li><Link to="/statistics" className={footerLinkClass}>{t('nav.statistics')}</Link></li>
+              <li><Link to="/about" className={footerLinkClass}>{t('nav.about')}</Link></li>
+              <li><Link to="/contact" className={footerLinkClass}>{t('nav.contact')}</Link></li>
             </ul>
           </div>
 
@@ -96,7 +97,6 @@ export const Footer: React.FC = () => {
             <h2 className="footer-column__title mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-gold">{t('footer.communityAction')}</h2>
             <ul className="footer-link-list space-y-2">
               <li><Link to="/community" className={footerLinkClass}>{t('nav.community')}</Link></li>
-              <li><Link to="/statistics" className={footerLinkClass}>{t('nav.statistics')}</Link></li>
               <li>
                 <Link to="/donate" className={`${footerLinkClass} items-center gap-2 text-champagne`}>
                   <Heart className="h-3.5 w-3.5 text-gold" /> {t('nav.donate')}
