@@ -46,8 +46,21 @@ export function resolveChatEndpoint(configuredBaseUrl = API_CONFIG.aiApiUrl): st
   const baseUrl = configuredBaseUrl.trim().replace(/\/+$/, '');
   if (!baseUrl) return '/api/chat/message';
 
+  if (typeof window !== 'undefined') {
+    try {
+      const configured = new URL(baseUrl, window.location.origin);
+      if (configured.origin === window.location.origin) return '/api/chat/message';
+    } catch {
+      // Fall through to the relative/external-base normalization below.
+    }
+  }
+
   if (/\/api\/chat\/message$/i.test(baseUrl)) return baseUrl;
   if (/\/api\/chat$/i.test(baseUrl)) return `${baseUrl}/message`;
 
-  return `${baseUrl.replace(/(?:\/api)+$/i, '')}/api/chat/message`;
+  const normalized = baseUrl
+    .replace(/\/api\/chat\/message$/i, '')
+    .replace(/\/api\/chat$/i, '')
+    .replace(/(?:\/api)+$/i, '');
+  return `${normalized}/api/chat/message`;
 }
